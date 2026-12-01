@@ -176,7 +176,7 @@ body.light-mode .hero-container.new-hero::after {
 
 .center-layout {
   position: relative;
-  z-index: 22;
+  z-index: 25;
   width: 100%;
   max-width: 1540px;
   margin: 0 auto;
@@ -184,9 +184,6 @@ body.light-mode .hero-container.new-hero::after {
   display: flex;
   align-items: center;
   justify-content: center;
-  /* Fade out the content smoothly at the bottom to blend with the next section */
-  -webkit-mask-image: linear-gradient(to bottom, black 72%, transparent 100%);
-  mask-image: linear-gradient(to bottom, black 72%, transparent 100%);
 }
 
 .hero-background-text-new {
@@ -203,6 +200,8 @@ body.light-mode .hero-container.new-hero::after {
   max-width: 1720px;
   margin: 0 auto;
   pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, black 72%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 72%, transparent 100%);
 }
 
 .hero-background-text-new span {
@@ -229,7 +228,7 @@ body.light-mode .hero-container.new-hero::after {
 .floating-avatar-new {
   position: relative;
   top: clamp(6vh, 13vh, 17vh);
-  z-index: 25;
+  z-index: 40;
   animation: float 6s ease-in-out infinite;
 }
 
@@ -238,9 +237,9 @@ body.light-mode .hero-container.new-hero::after {
   max-height: 64vh;
   object-fit: contain;
   display: block;
-  filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.6));
-  -webkit-mask-image: linear-gradient(to bottom, black 68%, transparent 100%);
-  mask-image: linear-gradient(to bottom, black 68%, transparent 100%);
+  filter: drop-shadow(0 28px 42px rgba(0, 0, 0, 0.72));
+  -webkit-mask-image: linear-gradient(to bottom, black 86%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 86%, transparent 100%);
 }
 
 @keyframes float {
@@ -255,7 +254,7 @@ body.light-mode .hero-container.new-hero::after {
 
 .hero-avatar-preloader-wrapper {
   position: relative;
-  z-index: 25;
+  z-index: 40;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -272,7 +271,7 @@ body.light-mode .hero-container.new-hero::after {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  z-index: 30;
+  z-index: 45;
 }
 
 .hero-intro-text {
@@ -682,7 +681,7 @@ body.light-mode .book-call-btn.resume-hero-btn:hover {
     position: relative;
     top: 1.4rem;
     margin: 0 auto;
-    z-index: 10;
+    z-index: 40;
     animation: mobileFloat 5s ease-in-out infinite;
     pointer-events: none;
     touch-action: pan-y;
@@ -704,9 +703,9 @@ body.light-mode .book-call-btn.resume-hero-btn:hover {
     height: auto;
     margin: 0 auto;
     object-fit: contain;
-    filter: drop-shadow(0 20px 35px rgba(0, 0, 0, 0.7));
-    -webkit-mask-image: linear-gradient(to bottom, black 68%, transparent 100%);
-    mask-image: linear-gradient(to bottom, black 68%, transparent 100%);
+    filter: drop-shadow(0 20px 35px rgba(0, 0, 0, 0.72));
+    -webkit-mask-image: linear-gradient(to bottom, black 86%, transparent 100%);
+    mask-image: linear-gradient(to bottom, black 86%, transparent 100%);
     pointer-events: none;
     touch-action: pan-y;
   }
