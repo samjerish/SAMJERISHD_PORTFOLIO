@@ -5,7 +5,12 @@
   z-index: 12;
 }
 
+.beyond-frame-section .scroll-expand__frame {
+  background-color: #000000;
+}
+
 .beyond-frame-section .scroll-expand__media {
+  object-fit: contain;
   object-position: center center;
 }
 
@@ -19,34 +24,6 @@
   justify-content: center;
   text-align: center;
   gap: 1.25rem;
-}
-
-.beyond-frame-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-  padding: 6px 18px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 9999px;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  font-family: var(--font-heading, "Outfit", sans-serif);
-  font-size: 0.74rem;
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  color: #e4e4e7;
-  text-transform: uppercase;
-  user-select: none;
-}
-
-.beyond-frame-badge-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #ffffff;
-  box-shadow: 0 0 10px rgba(255, 255, 255, 0.85);
-  flex-shrink: 0;
 }
 
 .beyond-frame-heading {
@@ -92,143 +69,32 @@
   text-underline-offset: 4px;
 }
 
-/* Full All-Photos Masonry Grid — True Uncropped Aspect Ratios */
-.beyond-frame-gallery-container {
-  width: 100%;
-  max-width: 1440px;
-  margin: 0 auto;
-  padding: clamp(2.5rem, 5vw, 4.5rem) clamp(1rem, 3.5vw, 3rem) clamp(3.5rem, 6vw, 5.5rem);
-  box-sizing: border-box;
-}
-
-.beyond-frame-masonry {
-  column-count: 4;
-  column-gap: 14px;
-  width: 100%;
-}
-
-.beyond-frame-photo-card {
-  display: block;
-  width: 100%;
-  padding: 0;
-  margin: 0 0 14px 0;
-  break-inside: avoid;
-  page-break-inside: avoid;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 14px;
-  overflow: hidden;
-  cursor: pointer;
-  transition:
-    transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 0.25s ease,
-    box-shadow 0.32s ease;
-}
-
-.beyond-frame-photo-card:hover {
-  transform: translateY(-3px);
-  border-color: rgba(255, 255, 255, 0.34);
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
-}
-
-/* Show every image in its exact natural proportions without cropping */
-.beyond-frame-photo-img {
-  width: 100%;
-  height: auto;
-  display: block;
-  object-fit: contain;
-}
-
-/* Lightbox Modal */
-.beyond-frame-lightbox {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  background: rgba(5, 5, 7, 0.92);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2rem;
-}
-
-.beyond-frame-lightbox-inner {
+/* Interactive Color 3D Dome Gallery */
+.beyond-frame-dome-wrap {
   position: relative;
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.75rem;
-  max-width: min(92vw, 1300px);
-  max-height: 90vh;
+  padding: clamp(1.5rem, 3vh, 2.5rem) 0 clamp(2.5rem, 5vh, 4rem);
 }
 
-.beyond-frame-lightbox-img {
-  max-width: 100%;
-  max-height: calc(90vh - 3rem);
-  width: auto;
-  height: auto;
-  object-fit: contain;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.75);
-}
-
-.beyond-frame-lightbox-counter {
+.beyond-frame-dome-hint {
   font-family: var(--font-mono, monospace);
-  font-size: 0.78rem;
-  letter-spacing: 0.14em;
-  color: #a1a1aa;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #71717a;
+  margin-bottom: 0.75rem;
+  user-select: none;
 }
 
-.beyond-frame-lightbox-close,
-.beyond-frame-lightbox-nav {
-  position: fixed;
-  width: 44px;
-  height: 44px;
-  border-radius: 9999px;
-  background: rgba(24, 24, 27, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  color: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background-color 0.2s ease, transform 0.2s ease;
-}
-
-.beyond-frame-lightbox-close {
-  top: 1.5rem;
-  right: 1.5rem;
-}
-
-.beyond-frame-lightbox-nav.prev {
-  left: 1.5rem;
-  top: 50%;
-  transform: translateY(-50%);
-}
-
-.beyond-frame-lightbox-nav.next {
-  right: 1.5rem;
-  top: 50%;
-  transform: translateY(-50%);
-}
-
-.beyond-frame-lightbox-close:hover {
-  background: #ffffff;
-  color: #09090b;
-}
-
-.beyond-frame-lightbox-nav:hover {
-  background: #ffffff;
-  color: #09090b;
-  transform: translateY(-50%) scale(1.06);
-}
-
-@media (max-width: 1200px) {
-  .beyond-frame-masonry {
-    column-count: 3;
-  }
+.beyond-frame-dome-stage {
+  position: relative;
+  width: 100vw;
+  max-width: 100%;
+  height: clamp(560px, 84vh, 880px);
 }
 
 @media (max-width: 768px) {
@@ -251,53 +117,21 @@
     line-height: 1.55;
   }
 
-  .beyond-frame-gallery-container {
-    padding: 1.8rem 0.9rem 2.8rem;
+  .beyond-frame-dome-wrap {
+    padding: 1.2rem 16px 2.2rem;
+    box-sizing: border-box;
   }
 
-  .beyond-frame-masonry {
-    column-count: 2;
-    column-gap: 10px;
+  .beyond-frame-dome-hint {
+    font-size: 0.65rem;
+    letter-spacing: 0.14em;
   }
 
-  .beyond-frame-photo-card {
-    margin-bottom: 10px;
-    border-radius: 10px;
-  }
-
-  .beyond-frame-lightbox {
-    padding: 1rem;
-  }
-
-  .beyond-frame-lightbox-close {
-    top: calc(env(safe-area-inset-top, 0px) + 1rem);
-    right: 1rem;
-    width: 40px;
-    height: 40px;
-  }
-
-  .beyond-frame-lightbox-nav {
-    width: 38px;
-    height: 38px;
-  }
-
-  .beyond-frame-lightbox-nav.prev {
-    left: 0.65rem;
-  }
-
-  .beyond-frame-lightbox-nav.next {
-    right: 0.65rem;
-  }
-}
-
-@media (max-width: 480px) {
-  .beyond-frame-masonry {
-    column-count: 2;
-    column-gap: 8px;
-  }
-
-  .beyond-frame-photo-card {
-    margin-bottom: 8px;
+  .beyond-frame-dome-stage {
+    width: 100%;
+    height: clamp(390px, 56vh, 490px);
+    border-radius: 20px;
+    overflow: hidden;
   }
 }
 
@@ -307,17 +141,6 @@ body.light-mode .beyond-frame-highlight {
   color: #ffffff !important;
 }
 
-body.light-mode .beyond-frame-story-text,
-body.light-mode .beyond-frame-badge {
+body.light-mode .beyond-frame-story-text {
   color: #e4e4e7 !important;
-}
-
-body.light-mode .beyond-frame-photo-card {
-  background: rgba(0, 0, 0, 0.03);
-  border-color: rgba(0, 0, 0, 0.1);
-}
-
-body.light-mode .beyond-frame-photo-card:hover {
-  border-color: rgba(0, 0, 0, 0.3);
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.14);
 }

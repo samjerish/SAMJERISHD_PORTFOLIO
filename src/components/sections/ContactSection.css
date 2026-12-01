@@ -147,6 +147,19 @@
   mix-blend-mode: screen;
 }
 
+.contact-corner-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  display: block;
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  user-select: none;
+}
+
 body.light-mode .contact-corner-halftone {
   mix-blend-mode: multiply;
 }

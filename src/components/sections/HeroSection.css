@@ -176,6 +176,7 @@ body.light-mode .hero-container.new-hero::after {
 
 .center-layout {
   position: relative;
+  z-index: 22;
   width: 100%;
   max-width: 1540px;
   margin: 0 auto;
@@ -225,28 +226,21 @@ body.light-mode .hero-container.new-hero::after {
   letter-spacing: -0.035em;
 }
 
-.hero-avatar-anchor {
-  position: relative;
-  top: clamp(3vh, 9vh, 13vh);
-  z-index: 10;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
 .floating-avatar-new {
   position: relative;
-  z-index: 10;
+  top: clamp(6vh, 13vh, 17vh);
+  z-index: 25;
   animation: float 6s ease-in-out infinite;
 }
 
 .hero-avatar-img-new {
-  width: min(clamp(280px, 44vw, 640px), 64vh);
-  height: min(clamp(280px, 44vw, 640px), 64vh);
+  width: clamp(280px, 44vw, 640px);
+  max-height: 64vh;
   object-fit: contain;
   display: block;
   filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.6));
-  will-change: opacity;
+  -webkit-mask-image: linear-gradient(to bottom, black 68%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 68%, transparent 100%);
 }
 
 @keyframes float {
@@ -261,11 +255,12 @@ body.light-mode .hero-container.new-hero::after {
 
 .hero-avatar-preloader-wrapper {
   position: relative;
-  z-index: 10;
+  z-index: 25;
   display: flex;
   justify-content: center;
   align-items: center;
   width: 100%;
+  pointer-events: none;
 }
 
 .hero-bottom-elements {
@@ -680,17 +675,12 @@ body.light-mode .book-call-btn.resume-hero-btn:hover {
     white-space: nowrap;
   }
 
-  .hero-avatar-anchor {
-    top: 0;
-    margin: 0 auto;
-  }
-
   .floating-avatar-new {
     display: flex !important;
     justify-content: center;
     align-items: center;
     position: relative;
-    top: 0;
+    top: 1.4rem;
     margin: 0 auto;
     z-index: 10;
     animation: mobileFloat 5s ease-in-out infinite;
@@ -709,13 +699,14 @@ body.light-mode .book-call-btn.resume-hero-btn:hover {
 
   .hero-avatar-img-new {
     display: block !important;
-    width: min(clamp(260px, 70vw, 390px), 45vh);
-    height: min(clamp(260px, 70vw, 390px), 45vh);
+    width: clamp(260px, 70vw, 390px);
+    max-height: 45vh;
+    height: auto;
     margin: 0 auto;
     object-fit: contain;
     filter: drop-shadow(0 20px 35px rgba(0, 0, 0, 0.7));
-    -webkit-mask-image: linear-gradient(to bottom, black 76%, transparent 100%);
-    mask-image: linear-gradient(to bottom, black 76%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, black 68%, transparent 100%);
+    mask-image: linear-gradient(to bottom, black 68%, transparent 100%);
     pointer-events: none;
     touch-action: pan-y;
   }
@@ -724,7 +715,7 @@ body.light-mode .book-call-btn.resume-hero-btn:hover {
     position: relative;
     width: 100%;
     max-width: 480px;
-    margin: 1.2rem auto 0 auto;
+    margin: 1.8rem auto 0 auto;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -878,16 +869,16 @@ body.light-mode .book-call-btn.resume-hero-btn:hover {
   }
 
   .floating-avatar-new {
-    top: 0;
+    top: 1.1rem;
   }
 
   .hero-avatar-img-new {
-    width: min(clamp(240px, 68vw, 340px), 42vh);
-    height: min(clamp(240px, 68vw, 340px), 42vh);
+    width: clamp(240px, 68vw, 340px);
+    max-height: 42vh;
   }
 
   .hero-bottom-elements {
-    margin: 0.9rem auto 0 auto;
+    margin: 1.45rem auto 0 auto;
     padding: 0 0.25rem;
     gap: 0.75rem;
   }
@@ -932,8 +923,8 @@ body.light-mode .book-call-btn.resume-hero-btn:hover {
   }
 
   .hero-avatar-img-new {
-    width: min(clamp(200px, 64vw, 270px), 38vh);
-    height: min(clamp(200px, 64vw, 270px), 38vh);
+    width: clamp(200px, 64vw, 270px);
+    max-height: 38vh;
   }
 
   .hero-bottom-elements {

@@ -11,11 +11,20 @@ export const HeroSection: React.FC<{
   ) => void;
 }> = ({ onNavigate }) => {
   const [scrolled, setScrolled] = useState(false);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth <= 768 : false,
+  );
   const [isLightMode, setIsLightMode] = useState(() =>
     typeof document !== "undefined"
       ? document.body.classList.contains("light-mode")
       : false,
   );
+
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth <= 768);
+    window.addEventListener("resize", onResize, { passive: true });
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -66,19 +75,21 @@ export const HeroSection: React.FC<{
     >
       <SpaceBackground colorTheme="black" />
 
-      <div className="hero-side-rays-layer" aria-hidden="true">
-        <SideRays
-          rayColor1="#FFC46B"
-          rayColor2="#96c8ff"
-          origin="top-right"
-          speed={2.5}
-          intensity={2}
-          spread={2}
-          density={5}
-          followMouse={true}
-          lightMode={isLightMode}
-        />
-      </div>
+      {!isMobile && (
+        <div className="hero-side-rays-layer" aria-hidden="true">
+          <SideRays
+            rayColor1="#FFC46B"
+            rayColor2="#96c8ff"
+            origin="top-right"
+            speed={2.5}
+            intensity={2}
+            spread={2}
+            density={5}
+            followMouse={true}
+            lightMode={isLightMode}
+          />
+        </div>
+      )}
 
       <div className="hero-content-wrapper center-layout">
         {/* Giant Background Text */}
@@ -89,17 +100,14 @@ export const HeroSection: React.FC<{
 
         {/* Floating Avatar */}
         <div className="hero-avatar-preloader-wrapper">
-          <div id="hero-avatar-anchor" className="hero-avatar-anchor">
-            <div id="hero-avatar-float" className="floating-avatar-new">
-              <img
-                id="hero-avatar-img"
-                src={animatedProfile}
-                alt="Sam Jerish D avatar"
-                className="hero-avatar-img-new"
-                fetchPriority="high"
-                decoding="async"
-              />
-            </div>
+          <div className="floating-avatar-new">
+            <img
+              src={animatedProfile}
+              alt="Sam Jerish D avatar"
+              className="hero-avatar-img-new"
+              fetchPriority="high"
+              decoding="async"
+            />
           </div>
         </div>
       </div>

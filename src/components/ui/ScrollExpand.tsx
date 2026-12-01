@@ -152,8 +152,16 @@ export const ScrollExpand: React.FC<ScrollExpandProps> = ({
       const c = propsRef.current;
       stageH = c.useWindowScroll ? window.innerHeight : root.clientHeight;
       if (stageH <= 0) return;
-      stage.style.height = `${stageH}px`;
-      track.style.height = `${stageH * (1 + Math.max(0, c.scrollDistance) + Math.max(0, c.holdDistance))}px`;
+
+      if (!c.enabled) {
+        stage.style.position = "relative";
+        stage.style.height = "clamp(400px, 58vh, 520px)";
+        track.style.height = "auto";
+      } else {
+        stage.style.position = "sticky";
+        stage.style.height = `${stageH}px`;
+        track.style.height = `${stageH * (1 + Math.max(0, c.scrollDistance) + Math.max(0, c.holdDistance))}px`;
+      }
 
       const w = root.clientWidth || stageH;
       stage.style.setProperty(
@@ -239,7 +247,7 @@ export const ScrollExpand: React.FC<ScrollExpandProps> = ({
       }
       ro.disconnect();
     };
-  }, [applyProgress, useWindowScroll]);
+  }, [applyProgress, enabled, useWindowScroll]);
 
   const media =
     mediaType === "video" ? (

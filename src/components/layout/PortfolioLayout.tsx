@@ -5,7 +5,6 @@ import { ProjectsSection } from "../sections/ProjectsSection";
 import { BeyondTheLensSection } from "../sections/BeyondTheLensSection";
 import { ExperienceSection } from "../sections/ExperienceSection";
 import { ContactSection } from "../sections/ContactSection";
-import { HeroAboutPhotoFlight } from "../ui/HeroAboutPhotoFlight";
 import "./PortfolioLayout.css";
 
 export const PortfolioLayout: React.FC<{
@@ -14,7 +13,6 @@ export const PortfolioLayout: React.FC<{
   ) => void;
 }> = ({ onNavigate }) => {
   const progressBarRef = React.useRef<HTMLDivElement>(null);
-  const layoutRef = React.useRef<HTMLDivElement>(null);
   const mainRef = React.useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -106,7 +104,7 @@ export const PortfolioLayout: React.FC<{
   };
 
   return (
-    <div ref={layoutRef} className="portfolio-layout">
+    <div className="portfolio-layout">
       <div
         className="scroll-progress-container"
         onClick={(e) => handleTimelineAction(e, false)}
@@ -140,7 +138,6 @@ export const PortfolioLayout: React.FC<{
           <ContactSection onNavigate={onNavigate} />
         </div>
       </main>
-      <HeroAboutPhotoFlight layoutRef={layoutRef} />
     </div>
   );
 };
