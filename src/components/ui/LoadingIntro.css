@@ -4,6 +4,7 @@
   left: 0;
   width: 100%;
   height: 100vh;
+  height: 100dvh;
   z-index: 99999;
   display: flex;
   align-items: center;
@@ -13,9 +14,9 @@
 }
 
 /* Default is transparent for transitions */
-/* Default is transparent for transitions */
 .intro-container.phase-loading,
 .intro-container.phase-welcome,
+.intro-container.phase-enter,
 .intro-container.phase-ribbons {
   background-color: transparent;
 }
@@ -23,12 +24,13 @@
 /* Match site background for the initial load */
 .intro-container.is-initial-load.phase-loading,
 .intro-container.is-initial-load.phase-welcome,
+.intro-container.is-initial-load.phase-enter,
 .intro-container.is-initial-load.phase-ribbons {
   background-color: #080808;
 }
 
 /* ===================================================
-   WELCOME SHOWCASE STAGE (SUNFLOWER REFERENCE LAYOUT)
+   WELCOME SHOWCASE STAGE
    =================================================== */
 
 .welcome-stage {
@@ -43,19 +45,18 @@
   z-index: 20;
   opacity: 1;
   transform: scale(1);
-  filter: blur(0px);
-  transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
-              transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
-              filter 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  transition:
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   background: #09090b;
 }
 
+.intro-container.phase-enter .welcome-stage,
 .intro-container.phase-ribbons .welcome-stage,
 .intro-container.phase-exit .welcome-stage,
 .welcome-stage.is-exiting {
   opacity: 0;
-  transform: scale(0.94) translateY(-16px);
-  filter: blur(10px);
+  transform: scale(0.96) translateY(-12px);
   pointer-events: none;
 }
 
@@ -63,7 +64,12 @@
   position: absolute;
   width: clamp(460px, 62vw, 820px);
   height: clamp(460px, 62vw, 820px);
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.02) 45%, transparent 70%);
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.09) 0%,
+    rgba(255, 255, 255, 0.02) 45%,
+    transparent 70%
+  );
   border-radius: 50%;
   filter: blur(75px);
   pointer-events: none;
@@ -71,8 +77,14 @@
 }
 
 @keyframes welcome-pulse {
-  0% { transform: scale(0.9); opacity: 0.45; }
-  100% { transform: scale(1.12); opacity: 0.85; }
+  0% {
+    transform: scale(0.9);
+    opacity: 0.45;
+  }
+  100% {
+    transform: scale(1.12);
+    opacity: 0.85;
+  }
 }
 
 .welcome-card-content {
@@ -83,8 +95,9 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 2.5rem 2rem;
-  max-width: 700px;
+  padding: clamp(1.25rem, 3vh, 2.5rem) 1.5rem;
+  max-width: 680px;
+  max-height: 100dvh;
   animation: welcome-enter 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
@@ -101,12 +114,12 @@
 
 .welcome-avatar-wrapper {
   position: relative;
-  width: clamp(280px, 38vw, 450px);
-  height: clamp(240px, 33vw, 390px);
+  width: clamp(220px, 34vw, 400px);
+  height: clamp(190px, 34vh, 340px);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 1.6rem;
+  margin-bottom: clamp(1rem, 2.4vh, 1.6rem);
 }
 
 .welcome-avatar-img {
@@ -133,7 +146,8 @@
 }
 
 @keyframes welcome-float {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(0);
   }
   50% {
@@ -148,7 +162,11 @@
   transform: translateX(-50%);
   width: 75%;
   height: 30px;
-  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.2) 0%, transparent 70%);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 255, 255, 0.2) 0%,
+    transparent 70%
+  );
   filter: blur(14px);
   pointer-events: none;
 }
@@ -175,65 +193,39 @@
   opacity: 0.9;
 }
 
-
-.welcome-actions-group {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  margin-top: 2rem;
-  flex-wrap: wrap;
-  width: 100%;
-}
-
 .welcome-enter-btn {
+  margin-top: clamp(1.25rem, 3vh, 2rem);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.65rem;
-  padding: 15px 28px;
+  padding: 15px 32px;
   border-radius: 9999px;
-  font-family: var(--font-heading, "Outfit", sans-serif);
-  font-size: clamp(0.95rem, 1.3vw, 1.08rem);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  cursor: pointer;
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-              background 0.2s ease,
-              border-color 0.2s ease,
-              box-shadow 0.25s ease;
-  user-select: none;
-}
-
-.welcome-desktop-btn {
   background: #ffffff;
   color: #0a0a0c;
   border: 1px solid rgba(255, 255, 255, 0.6);
   box-shadow:
     0 8px 30px rgba(0, 0, 0, 0.7),
     0 0 20px rgba(255, 255, 255, 0.25);
+  font-family: var(--font-heading, "Outfit", sans-serif);
+  font-size: clamp(0.95rem, 1.3vw, 1.08rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition:
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.25s ease;
+  user-select: none;
 }
 
-.welcome-desktop-btn:hover {
+.welcome-enter-btn:hover {
   background: #f4f4f5;
   transform: scale(1.05) translateY(-2px);
   box-shadow:
     0 12px 38px rgba(255, 255, 255, 0.35),
     0 6px 20px rgba(0, 0, 0, 0.9);
-}
-
-.welcome-standard-btn {
-  background: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(10px);
-}
-
-.welcome-standard-btn:hover {
-  background: rgba(255, 255, 255, 0.16);
-  border-color: rgba(255, 255, 255, 0.4);
-  transform: scale(1.04) translateY(-2px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
 }
 
 .welcome-enter-btn:active {
@@ -243,20 +235,6 @@
 .welcome-enter-btn:focus-visible {
   outline: 2px solid #ffffff;
   outline-offset: 4px;
-}
-
-.typewriter-cursor {
-  display: inline-block;
-  margin-left: 4px;
-  color: #ffffff;
-  font-weight: 300;
-  opacity: 1;
-  transition: opacity 0.1s ease;
-  text-shadow: 0 0 12px rgba(255, 255, 255, 0.85);
-}
-
-.typewriter-cursor.cursor-hidden {
-  opacity: 0;
 }
 
 /* ===================================================
@@ -274,16 +252,9 @@
   flex-direction: column;
   justify-content: center;
   gap: 2rem;
-  opacity: 0;
-  transition: opacity 0.4s ease;
-  pointer-events: none;
-}
-
-.intro-container.phase-enter .ribbons-container,
-.intro-container.phase-morphing .ribbons-container,
-.intro-container.phase-ribbons .ribbons-container,
-.intro-container.phase-exit .ribbons-container {
+  z-index: 30;
   opacity: 1;
+  pointer-events: none;
 }
 
 .ribbon {
@@ -294,33 +265,37 @@
   white-space: nowrap;
   overflow: hidden;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-  transition: transform 1.2s cubic-bezier(0.76, 0, 0.24, 1);
+  will-change: transform;
+  backface-visibility: hidden;
+  transition: transform 1.05s cubic-bezier(0.22, 1, 0.36, 1);
   width: 100%;
 }
 
 .ribbon-top {
-  transform: rotate(4deg) translateX(-180vw);
+  transform: rotate(4deg) translate3d(-120%, 0, 0);
 }
 
 .ribbon-bottom {
-  transform: rotate(-4deg) translateX(180vw);
+  transform: rotate(-4deg) translate3d(120%, 0, 0);
 }
 
 .intro-container.phase-morphing .ribbon-top,
 .intro-container.phase-ribbons .ribbon-top {
-  transform: rotate(4deg) translateX(0);
+  transform: rotate(4deg) translate3d(0, 0, 0);
 }
 
 .intro-container.phase-morphing .ribbon-bottom,
 .intro-container.phase-ribbons .ribbon-bottom {
-  transform: rotate(-4deg) translateX(0);
+  transform: rotate(-4deg) translate3d(0, 0, 0);
 }
 
 .marquee-content {
   display: flex;
-  font-size: 6rem;
+  font-size: clamp(3.6rem, 5.8vw, 5.5rem);
   font-weight: 700;
   letter-spacing: -0.02em;
+  will-change: transform;
+  backface-visibility: hidden;
 }
 
 .marquee-content span {
@@ -328,46 +303,54 @@
 }
 
 .marquee-content-left {
-  animation: marquee-left 15s linear infinite;
+  animation: marquee-left 18s linear infinite;
   width: fit-content;
 }
 
 .marquee-content-right {
-  animation: marquee-right 15s linear infinite;
+  animation: marquee-right 18s linear infinite;
   width: fit-content;
 }
 
 @keyframes marquee-left {
   0% {
-    transform: translateX(0%);
+    transform: translate3d(0%, 0, 0);
   }
   100% {
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
 @keyframes marquee-right {
   0% {
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
   }
   100% {
-    transform: translateX(0%);
+    transform: translate3d(0%, 0, 0);
   }
 }
 
-/* Zoom Out & Parting Animation Revealing Website */
+/* Smooth Cinematic Curtain Parting Animation Revealing Website */
 .intro-container.phase-exit {
   background-color: transparent;
   pointer-events: none;
-  transition: background-color 0.4s ease;
+  transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.intro-container.phase-exit .ribbon {
+  transition:
+    transform 1.8s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.9s ease 0.9s;
 }
 
 .intro-container.phase-exit .ribbon-top {
-  transform: rotate(4deg) scale(5) translateY(-80vh);
+  transform: rotate(4deg) translate3d(0, -105vh, 0);
+  opacity: 0;
 }
 
 .intro-container.phase-exit .ribbon-bottom {
-  transform: rotate(-4deg) scale(5) translateY(80vh);
+  transform: rotate(-4deg) translate3d(0, 105vh, 0);
+  opacity: 0;
 }
 
 /* ===================================================
@@ -375,16 +358,6 @@
    =================================================== */
 
 @media (max-width: 768px) {
-  .typewriter-content {
-    font-size: clamp(1.4rem, 6vw, 2.2rem);
-    letter-spacing: 0.08em;
-  }
-
-  .typewriter-ambient-glow {
-    width: 260px;
-    height: 140px;
-  }
-
   .ribbons-container {
     width: 220vw;
     gap: 1.5rem;
@@ -396,29 +369,31 @@
   }
 
   .ribbon-top {
-    transform: rotate(5deg) translateX(-220vw);
+    transform: rotate(5deg) translate3d(-120%, 0, 0);
   }
 
   .ribbon-bottom {
-    transform: rotate(-5deg) translateX(220vw);
+    transform: rotate(-5deg) translate3d(120%, 0, 0);
   }
 
   .intro-container.phase-morphing .ribbon-top,
   .intro-container.phase-ribbons .ribbon-top {
-    transform: rotate(5deg) translateX(0);
+    transform: rotate(5deg) translate3d(0, 0, 0);
   }
 
   .intro-container.phase-morphing .ribbon-bottom,
   .intro-container.phase-ribbons .ribbon-bottom {
-    transform: rotate(-5deg) translateX(0);
+    transform: rotate(-5deg) translate3d(0, 0, 0);
   }
 
   .intro-container.phase-exit .ribbon-top {
-    transform: rotate(5deg) scale(5) translateY(-80vh);
+    transform: rotate(5deg) translate3d(0, -105vh, 0);
+    opacity: 0;
   }
 
   .intro-container.phase-exit .ribbon-bottom {
-    transform: rotate(-5deg) scale(5) translateY(80vh);
+    transform: rotate(-5deg) translate3d(0, 105vh, 0);
+    opacity: 0;
   }
 
   .marquee-content {

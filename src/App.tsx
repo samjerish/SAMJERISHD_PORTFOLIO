@@ -10,24 +10,14 @@ import { AboutPage } from "./components/pages/AboutPage";
 import { ProjectsPage } from "./components/pages/ProjectsPage";
 import { ContactPage } from "./components/pages/ContactPage";
 import { ResumePage } from "./components/pages/ResumePage";
-import { DriftWallSection } from "./components/sections/DriftWallSection";
+import { BeyondTheLensSection } from "./components/sections/BeyondTheLensSection";
 import { ExperienceSection } from "./components/sections/ExperienceSection";
 import { ContactSection } from "./components/sections/ContactSection";
-import { AyaneshuDesktopView } from "./components/desktop/AyaneshuDesktopView";
-import { MaintenanceAnnouncement } from "./components/ui/MaintenanceAnnouncement";
-import { Monitor } from "lucide-react";
-
-// Maintenance Mode Toggle - set to false when ready to launch the full website
-const IS_MAINTENANCE_MODE = true;
 
 function App() {
   const preview = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("preview") : null;
-  const initialViewParam = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("view") : null;
-
-  const [viewMode, setViewMode] = useState<"desktop" | "standard">(
-    initialViewParam === "standard" ? "standard" : "desktop"
-  );
-  const [isLoaded, setIsLoaded] = useState(false);
+  const [isIntroDone, setIsIntroDone] = useState(false);
+  const [isRevealed, setIsRevealed] = useState(Boolean(preview));
   const [currentPage, setCurrentPage] = useState<
     "home" | "media" | "about" | "projects" | "contact" | "resume"
   >("home");
@@ -45,24 +35,34 @@ function App() {
   };
 
   useEffect(() => {
-    if (IS_MAINTENANCE_MODE) return;
+    if (preview || isRevealed) {
+      document.body.classList.remove("preload-active");
+    } else {
+      document.body.classList.add("preload-active");
+    }
+    return () => {
+      document.body.classList.remove("preload-active");
+    };
+  }, [isRevealed, preview]);
 
-    const isTouch =
+  useEffect(() => {
+    if (preview) return;
+
+    const isCoarsePointer =
       typeof window !== "undefined" &&
-      ("ontouchstart" in window || navigator.maxTouchPoints > 0);
+      window.matchMedia("(pointer: coarse)").matches &&
+      !window.matchMedia("(pointer: fine)").matches;
 
     const lenis = new Lenis({
-      duration: 1.0,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      lerp: 0.11,
       orientation: "vertical",
       gestureOrientation: "vertical",
-      smoothWheel: !isTouch,
+      smoothWheel: !isCoarsePointer,
       wheelMultiplier: 1,
-      touchMultiplier: 0,
       syncTouch: false,
     });
 
-    (window as any).__lenis = lenis;
+    (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
 
     let rafId: number;
     function raf(time: number) {
@@ -74,13 +74,27 @@ function App() {
 
     return () => {
       cancelAnimationFrame(rafId);
-      delete (window as any).__lenis;
+      delete (window as unknown as { __lenis?: Lenis }).__lenis;
       lenis.destroy();
     };
+  }, [preview]);
+
+  const handleIntroReveal = useCallback(() => {
+    setIsRevealed(true);
+  }, []);
+
+  const handleIntroComplete = useCallback(() => {
+    setIsIntroDone(true);
   }, []);
 
   const handleReveal = useCallback(() => {
     setCurrentPage(targetPage);
+    const lenis = (window as unknown as { __lenis?: Lenis }).__lenis;
+    if (lenis) {
+      lenis.scrollTo(0, { immediate: true });
+    } else {
+      window.scrollTo(0, 0);
+    }
   }, [targetPage]);
 
   const handleTransitionComplete = useCallback(() => {
@@ -91,109 +105,72 @@ function App() {
     <>
       <CustomCursor />
 
-      {/* Website Under Maintenance Announcement */}
-      {IS_MAINTENANCE_MODE ? (
-        <MaintenanceAnnouncement />
-      ) : (
+      {preview === "lens" && (
+        <div style={{ width: "100%", minHeight: "100vh", background: "#050507" }}>
+          <BeyondTheLensSection />
+        </div>
+      )}
+
+      {preview === "experience" && (
+        <div style={{ width: "100%", minHeight: "100vh", background: "#050507", padding: "40px 0" }}>
+          <ExperienceSection />
+        </div>
+      )}
+
+      {preview === "contact" && (
+        <div style={{ width: "100%", minHeight: "100vh", background: "#050507", padding: "40px 0" }}>
+          <ContactSection />
+        </div>
+      )}
+
+      {!preview && (
         <>
-          {preview === "drift" && (
-            <div style={{ width: "100%", minHeight: "100vh", background: "#050507", padding: "40px 0" }}>
-              <DriftWallSection />
-            </div>
-          )}
-
-          {preview === "experience" && (
-            <div style={{ width: "100%", minHeight: "100vh", background: "#050507", padding: "40px 0" }}>
-              <ExperienceSection />
-            </div>
-          )}
-
-          {preview === "contact" && (
-            <div style={{ width: "100%", minHeight: "100vh", background: "#050507", padding: "40px 0" }}>
-              <ContactSection />
-            </div>
-          )}
-
-          {!preview && (
-        <>
-          {/* Initial Preloader: LatticeLoader + Marquee Ribbons */}
-          {!isLoaded && (
+          {/* Initial Preloader: Welcome Showcase + Marquee Ribbons */}
+          {!isIntroDone && (
             <LoadingIntro
-              onComplete={(mode) => {
-                if (mode) setViewMode(mode);
-                setIsLoaded(true);
-              }}
+              onReveal={handleIntroReveal}
+              onComplete={handleIntroComplete}
             />
           )}
 
-          {/* Desktop View (Ayaneshu Editorial Experience) */}
-          {isLoaded && viewMode === "desktop" && (
-            <AyaneshuDesktopView
-              onSwitchToStandard={() => setViewMode("standard")}
-              onNavigateToResume={() => {
-                setViewMode("standard");
-                handleNavigate("resume");
-              }}
+          {/* Ribbon Transition for page navigation */}
+          {isTransitioning && (
+            <RibbonTransition
+              onReveal={handleReveal}
+              onComplete={handleTransitionComplete}
             />
           )}
 
-          {/* Standard 3D / Interactive View */}
-          {isLoaded && viewMode === "standard" && (
+          {/* Home Page - pre-mounted behind LoadingIntro for instant zero-delay ribbon reveal */}
+          <div
+            className="app-home-layer"
+            style={{
+              display: currentPage !== "home" ? "none" : "block",
+            }}
+          >
+            <PortfolioLayout onNavigate={handleNavigate} />
+          </div>
+
+          {/* Subpages */}
+          {currentPage !== "home" && (
             <>
-              {/* Floating Quick Switcher to Desktop View */}
-              <button
-                type="button"
-                className="floating-desktop-switch-btn"
-                onClick={() => setViewMode("desktop")}
-                aria-label="Switch to Desktop View"
-                title="Switch to Desktop View (Ayaneshu Editorial)"
-              >
-                <Monitor size={15} />
-                <span>Desktop View</span>
-              </button>
-
-              {/* Ribbon Transition for all devices */}
-              {isTransitioning && (
-                <RibbonTransition
-                  onReveal={handleReveal}
-                  onComplete={handleTransitionComplete}
-                />
+              {currentPage === "media" && (
+                <MyMediaPage onNavigate={handleNavigate} />
               )}
-
-              {/* Home Page */}
-              <div
-                className="app-home-layer"
-                style={{
-                  display: currentPage !== "home" ? "none" : "block",
-                }}
-              >
-                <PortfolioLayout onNavigate={handleNavigate} />
-              </div>
-
-              {/* Subpages */}
-              {currentPage !== "home" && (
-                <>
-                  {currentPage === "media" && (
-                    <MyMediaPage onNavigate={handleNavigate} />
-                  )}
-                  {currentPage === "about" && (
-                    <AboutPage onNavigate={handleNavigate} />
-                  )}
-                  {currentPage === "projects" && (
-                    <ProjectsPage onNavigate={handleNavigate} />
-                  )}
-                  {currentPage === "contact" && (
-                    <ContactPage onNavigate={handleNavigate} />
-                  )}
-                  {currentPage === "resume" && (
-                    <ResumePage onNavigate={handleNavigate} />
-                  )}
-                </>
+              {currentPage === "about" && (
+                <AboutPage onNavigate={handleNavigate} />
+              )}
+              {currentPage === "projects" && (
+                <ProjectsPage onNavigate={handleNavigate} />
+              )}
+              {currentPage === "contact" && (
+                <ContactPage onNavigate={handleNavigate} />
+              )}
+              {currentPage === "resume" && (
+                <ResumePage onNavigate={handleNavigate} />
               )}
             </>
           )}
-        </>
-      )}
         </>
       )}
     </>

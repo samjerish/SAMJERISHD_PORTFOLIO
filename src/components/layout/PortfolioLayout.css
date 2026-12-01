@@ -23,7 +23,6 @@ main {
   display: flex;
   flex-direction: column;
   align-items: center;
-  will-change: opacity;
 }
 
 .scroll-fade-wrapper.experience-section-wrapper {
@@ -34,11 +33,6 @@ main {
 
 .scroll-fade-wrapper.experience-section-wrapper:has(.is-card-dragging) {
   z-index: 99999 !important;
-}
-
-.scroll-fade-wrapper.drift-wall-section-wrapper {
-  position: relative;
-  z-index: 10;
 }
 
 /* Remove section fade-out transition on mobile alone */
@@ -116,5 +110,29 @@ main {
   transform: translateX(0px) rotateZ(0deg) scale(1);
   will-change: transform;
 }
+
+/* Shared Hero -> About Me scroll-choreographed photo flight */
+.hero-about-flight-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 45;
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: center center;
+  will-change: transform, opacity;
+}
+
+.hero-about-flight-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  user-select: none;
+  filter: drop-shadow(0 28px 42px rgba(0, 0, 0, 0.58));
+  -webkit-mask-image: linear-gradient(to bottom, black 78%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 78%, transparent 100%);
+}
+
 
 

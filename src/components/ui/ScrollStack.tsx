@@ -1,8 +1,9 @@
-import React, { useEffect, useRef, useCallback } from "react";
+import React, { useEffect, useRef, useCallback, useState } from "react";
 import "./ScrollStack.css";
 import type { Project } from "../../data/projects";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Eye } from "lucide-react";
 import { FiGithub } from "react-icons/fi";
+import { ProjectModal } from "./ProjectModal";
 
 export interface ScrollStackProps {
   projects: Project[];
@@ -18,6 +19,10 @@ export const ScrollStack: React.FC<ScrollStackProps> = ({
   scaleStep = 0.024,
   rotationStep: _rotationStep = 0,
 }) => {
+  const [modalState, setModalState] = useState<{
+    project: Project | null;
+    originElement: HTMLElement | null;
+  }>({ project: null, originElement: null });
   const containerRef = useRef<HTMLDivElement>(null);
   const cardWrapperRefs = useRef<(HTMLDivElement | null)[]>([]);
   const cardInnerRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -27,16 +32,26 @@ export const ScrollStack: React.FC<ScrollStackProps> = ({
     if (!containerRef.current) return;
 
     const isMobile = window.innerWidth <= 860;
-    const currentStackOffset = isMobile ? 18 : stackOffset;
-    const stickyTopBase = isMobile ? 54 : 75;
-    const transitionZone = isMobile ? 200 : 280;
-    const currentScaleStep = isMobile ? 0.015 : scaleStep;
+    const vh = window.innerHeight || 800;
+    const currentStackOffset = isMobile
+      ? 14
+      : Math.min(stackOffset, Math.max(14, Math.round(vh * 0.026)));
+    const stickyTopBase = isMobile
+      ? 54
+      : Math.min(72, Math.max(44, Math.round(vh * 0.075)));
+    const transitionZone = isMobile ? 180 : 250;
+    const currentScaleStep = isMobile ? 0.014 : scaleStep;
 
     // Pre-calculate wrapper tops in a single read pass to eliminate layout thrashing
     const wrapperTops: number[] = new Array(projects.length);
     for (let j = 0; j < projects.length; j++) {
       const wrapperEl = cardWrapperRefs.current[j];
-      wrapperTops[j] = wrapperEl ? wrapperEl.getBoundingClientRect().top : 99999;
+      if (wrapperEl) {
+        wrapperEl.style.top = `${stickyTopBase + j * currentStackOffset}px`;
+        wrapperTops[j] = wrapperEl.getBoundingClientRect().top;
+      } else {
+        wrapperTops[j] = 99999;
+      }
     }
 
     for (let i = 0; i < projects.length; i++) {
@@ -48,7 +63,6 @@ export const ScrollStack: React.FC<ScrollStackProps> = ({
         const nextTop = wrapperTops[j];
         const targetStickyTop = stickyTopBase + j * currentStackOffset;
 
-        // Progressive overlap detection window with smooth cubic ease-out
         if (nextTop <= targetStickyTop + transitionZone) {
           const rawProgress = Math.min(
             1,
@@ -57,35 +71,31 @@ export const ScrollStack: React.FC<ScrollStackProps> = ({
               (targetStickyTop + transitionZone - nextTop) / transitionZone
             )
           );
-          // Cubic ease-out curve for natural, elegant physical deceleration
           const easedProgress = 1 - Math.pow(1 - rawProgress, 3);
           cardsOnTop += easedProgress;
         }
       }
 
-      // Smooth, squared stack with progressive depth scale - 100% SOLID OPAQUE (NO TRANSPARENCY)
-      const scale = Math.max(isMobile ? 0.94 : 0.90, 1 - cardsOnTop * currentScaleStep);
-      const brightness = Math.max(0.75, 1 - cardsOnTop * 0.04);
-
-      // Direct GPU compositor mutation - card stays squarely aligned while shrinking into background
+      const scale = Math.max(isMobile ? 0.94 : 0.91, 1 - cardsOnTop * currentScaleStep);
+      // Pure GPU-composited transform (no filter repaint on scroll)
       cardEl.style.transform = `scale3d(${scale.toFixed(4)}, ${scale.toFixed(4)}, 1)`;
-      cardEl.style.opacity = "1";
-      cardEl.style.filter = `brightness(${brightness.toFixed(2)})`;
     }
   }, [projects, stackOffset, scaleStep]);
 
   useEffect(() => {
-    let animId: number;
+    let rafId: number | null = null;
 
     const handleScroll = () => {
-      cancelAnimationFrame(animId);
-      animId = requestAnimationFrame(updateStackTransforms);
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        updateStackTransforms();
+      });
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
     window.addEventListener("resize", handleScroll, { passive: true });
 
-    // Synchronize with Lenis smooth scrolling if present on window
     const lenis = (
       window as unknown as {
         __lenis?: {
@@ -99,7 +109,6 @@ export const ScrollStack: React.FC<ScrollStackProps> = ({
       lenis.on("scroll", handleScroll);
     }
 
-    // Initial position evaluation
     updateStackTransforms();
 
     return () => {
@@ -108,7 +117,9 @@ export const ScrollStack: React.FC<ScrollStackProps> = ({
       if (lenis && typeof lenis.off === "function") {
         lenis.off("scroll", handleScroll);
       }
-      cancelAnimationFrame(animId);
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+      }
     };
   }, [updateStackTransforms]);
 
@@ -131,7 +142,7 @@ export const ScrollStack: React.FC<ScrollStackProps> = ({
               ref={(el) => {
                 cardInnerRefs.current[index] = el;
               }}
-              className={`scroll-stack-card ${project.cardClass || ""}`}
+              className={`scroll-stack-card ${project.cardClass || ""} ${project.highlightLabel ? "is-highlighted-card" : ""}`}
               style={{
                 transformOrigin: "top center",
               }}
@@ -147,8 +158,14 @@ export const ScrollStack: React.FC<ScrollStackProps> = ({
                   <span className="stack-brand-name">
                     {project.brandName || project.name}
                   </span>
-                  {project.tag && (
-                    <span className="stack-card-tag">{project.tag}</span>
+                  {project.highlightLabel ? (
+                    <span className="stack-highlight-badge">
+                      ★ {project.highlightLabel}
+                    </span>
+                  ) : (
+                    project.tag && (
+                      <span className="stack-card-tag">{project.tag}</span>
+                    )
                   )}
                 </div>
 
@@ -174,20 +191,34 @@ export const ScrollStack: React.FC<ScrollStackProps> = ({
                     {project.shortDesc || project.description}
                   </p>
 
-                  {/* Action Buttons: Visit Link & Source Code Buttons */}
+                  {/* Action Buttons: View Case Study, Visit Link & Source Code */}
                   <div className="stack-card-actions">
+                    <button
+                      type="button"
+                      className="stack-card-view-btn"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setModalState({ project, originElement: e.currentTarget });
+                      }}
+                      data-cursor-text="VIEW"
+                      aria-label={`View problem statement, solution and work for ${project.brandName || project.name}`}
+                    >
+                      <Eye size={15} strokeWidth={2.2} />
+                      <span>View</span>
+                    </button>
+
                     {project.link && (
                       <a
                         href={project.link}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="stack-card-view-btn stack-live-btn"
+                        className="stack-card-link-btn stack-live-btn"
                         onClick={(e) => e.stopPropagation()}
                         data-cursor-text="VISIT"
                         aria-label={`Visit ${project.name} live`}
                       >
                         <span>Visit</span>
-                        <ArrowUpRight size={16} strokeWidth={2.2} />
+                        <ArrowUpRight size={15} strokeWidth={2.2} />
                       </a>
                     )}
 
@@ -208,9 +239,25 @@ export const ScrollStack: React.FC<ScrollStackProps> = ({
                   </div>
                 </div>
 
-                {/* Right Side: Project Photo (Borderless with curved corners alone) */}
+                {/* Right Side: Project Photo (Click zooms into Project View) */}
                 <div className="stack-card-media">
-                  <div className="stack-photo-frame">
+                  <div
+                    className="stack-photo-frame"
+                    role="button"
+                    tabIndex={0}
+                    style={{ cursor: "pointer" }}
+                    onClick={(e) =>
+                      setModalState({ project, originElement: e.currentTarget })
+                    }
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setModalState({ project, originElement: e.currentTarget });
+                      }
+                    }}
+                    data-cursor-text="VIEW"
+                    aria-label={`Open project view for ${project.brandName || project.name}`}
+                  >
                     <img
                       src={project.image}
                       alt={`${project.name} interface preview`}
@@ -225,6 +272,13 @@ export const ScrollStack: React.FC<ScrollStackProps> = ({
           </div>
         );
       })}
+
+      <ProjectModal
+        project={modalState.project}
+        isOpen={Boolean(modalState.project)}
+        originElement={modalState.originElement}
+        onClose={() => setModalState({ project: null, originElement: null })}
+      />
     </div>
   );
 };

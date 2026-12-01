@@ -79,10 +79,15 @@ export const ExperienceSection: React.FC<{
 }> = ({ onNavigate: _onNavigate }) => {
   const [isVisible, setIsVisible] = useState(false);
   const [photoIndex, setPhotoIndex] = useState(0);
-  const [pos, setPos] = useState({ x: 0, y: 0, rotate: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const badgeUnitRef = useRef<HTMLDivElement>(null);
+  const strapLeftRef = useRef<SVGPathElement>(null);
+  const strapRightRef = useRef<SVGPathElement>(null);
+  const strapCenterRef = useRef<SVGPathElement>(null);
+  const posRef = useRef({ x: 0, y: 0, rotate: 0 });
+  const isInViewRef = useRef(false);
   const isDraggingRef = useRef(false);
   const hasDraggedRef = useRef(false);
   const dragStartRef = useRef<{ startX: number; startY: number }>({ startX: 0, startY: 0 });
@@ -96,30 +101,51 @@ export const ExperienceSection: React.FC<{
   const progressLineRef = useRef<HTMLDivElement>(null);
   const pointerRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const activeExpIndexRef = useRef<number>(0);
   const [activeExpIndex, setActiveExpIndex] = useState<number>(0);
 
+  const applyBadgeTransform = (x: number, y: number, rotate: number) => {
+    posRef.current = { x, y, rotate };
+    if (badgeUnitRef.current) {
+      badgeUnitRef.current.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) rotate(${rotate.toFixed(2)}deg)`;
+    }
+    const anchorX = 160;
+    const anchorY = 0;
+    const clipX = 160 + x;
+    const clipY = 80 + y;
+    const controlY = anchorY + (clipY - anchorY) * 0.5;
+    const ctrlX = anchorX + x * 0.3;
+
+    if (strapLeftRef.current) {
+      strapLeftRef.current.setAttribute(
+        "d",
+        `M ${anchorX - 18} ${anchorY} Q ${ctrlX - 10} ${controlY.toFixed(1)} ${(clipX - 12).toFixed(1)} ${clipY.toFixed(1)}`,
+      );
+    }
+    if (strapRightRef.current) {
+      strapRightRef.current.setAttribute(
+        "d",
+        `M ${anchorX + 18} ${anchorY} Q ${ctrlX + 10} ${controlY.toFixed(1)} ${(clipX + 12).toFixed(1)} ${clipY.toFixed(1)}`,
+      );
+    }
+    if (strapCenterRef.current) {
+      strapCenterRef.current.setAttribute(
+        "d",
+        `M ${anchorX} ${anchorY} Q ${ctrlX.toFixed(1)} ${controlY.toFixed(1)} ${clipX.toFixed(1)} ${clipY.toFixed(1)}`,
+      );
+    }
+  };
+
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-        }
-      },
-      { root: null, rootMargin: "0px", threshold: 0.1 },
-    );
-
-    const node = sectionRef.current;
-    if (node) observer.observe(node);
-
-    const photoInterval = setInterval(() => {
-      setPhotoIndex((prev) => (prev + 1) % STORY_PHOTOS.length);
-    }, 3500);
-
-    // Continuous smooth ambient swing animation loop
     const stiffness = 0.055;
     const damping = 0.88;
 
     const animate = () => {
+      if (!isInViewRef.current && !isDraggingRef.current) {
+        animFrameRef.current = null;
+        return;
+      }
+
       const t = performance.now() * 0.001;
       const ambientX = Math.sin(t * 1.3) * 14 + Math.sin(t * 0.65) * 4;
       const ambientRotate = Math.sin(t * 1.3 - 0.25) * 3.0 + Math.sin(t * 0.65) * 0.8;
@@ -156,27 +182,52 @@ export const ExperienceSection: React.FC<{
         }
       }
 
-      setPos({
-        x: ambientX + userOffsetRef.current.x,
-        y: ambientY + userOffsetRef.current.y,
-        rotate: ambientRotate + userOffsetRef.current.rotate,
-      });
+      applyBadgeTransform(
+        ambientX + userOffsetRef.current.x,
+        ambientY + userOffsetRef.current.y,
+        ambientRotate + userOffsetRef.current.rotate,
+      );
 
       animFrameRef.current = requestAnimationFrame(animate);
     };
 
-    animFrameRef.current = requestAnimationFrame(animate);
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isInViewRef.current = entry.isIntersecting;
+        if (entry.isIntersecting) {
+          setIsVisible(true);
+          if (animFrameRef.current === null) {
+            animFrameRef.current = requestAnimationFrame(animate);
+          }
+        }
+      },
+      { root: null, rootMargin: "200px 0px", threshold: 0.01 },
+    );
+
+    const node = sectionRef.current;
+    if (node) observer.observe(node);
+
+    const photoInterval = setInterval(() => {
+      if (isInViewRef.current) {
+        setPhotoIndex((prev) => (prev + 1) % STORY_PHOTOS.length);
+      }
+    }, 3500);
 
     return () => {
       if (node) observer.unobserve(node);
+      observer.disconnect();
       clearInterval(photoInterval);
-      if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+      if (animFrameRef.current !== null) cancelAnimationFrame(animFrameRef.current);
+      animFrameRef.current = null;
     };
   }, []);
 
   // Scroll Tracking for Experience Timeline Beam & Active Dot
   useEffect(() => {
-    const handleScroll = () => {
+    let rafId: number | null = null;
+
+    const updateTimeline = () => {
+      rafId = null;
       const wrapper = timelineWrapperRef.current;
       const staticLine = staticLineRef.current;
       const progLine = progressLineRef.current;
@@ -204,7 +255,6 @@ export const ExperienceSection: React.FC<{
       const startY = getNodeCenterY(firstItem);
       const endY = getNodeCenterY(lastItem);
 
-      // Keep static background track aligned strictly from first node center to last node center
       if (staticLine) {
         staticLine.style.top = `${startY}px`;
         staticLine.style.height = `${Math.max(0, endY - startY)}px`;
@@ -214,7 +264,6 @@ export const ExperienceSection: React.FC<{
       const windowH = window.innerHeight;
       const triggerY = windowH * 0.52;
 
-      // Calculate node centers in viewport coordinates
       const firstNodeOffset = getNodeCenterY(firstItem) - firstItem.offsetTop;
       const lastNodeOffset = getNodeCenterY(lastItem) - lastItem.offsetTop;
 
@@ -234,9 +283,7 @@ export const ExperienceSection: React.FC<{
       progLine.style.height = `${Math.max(0, targetPointerY - startY)}px`;
       pointer.style.top = `${targetPointerY}px`;
 
-      // Determine active focused item:
-      // Only highlight the next section when the traveling scroll pointer actually reaches and touches its node.
-      const TOUCH_THRESHOLD = 8; // Pointer circle (14px) touches node circle (14px) when within 8px
+      const TOUCH_THRESHOLD = 8;
       let touchedIdx = 0;
 
       for (let i = itemRefs.current.length - 1; i >= 0; i--) {
@@ -249,18 +296,26 @@ export const ExperienceSection: React.FC<{
         }
       }
 
-      setActiveExpIndex(touchedIdx);
+      if (touchedIdx !== activeExpIndexRef.current) {
+        activeExpIndexRef.current = touchedIdx;
+        setActiveExpIndex(touchedIdx);
+      }
+    };
+
+    const handleScroll = () => {
+      if (rafId === null) {
+        rafId = requestAnimationFrame(updateTimeline);
+      }
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
     window.addEventListener("resize", handleScroll, { passive: true });
 
-    const lenis = (window as any).__lenis;
+    const lenis = (window as unknown as { __lenis?: { on: (e: string, cb: () => void) => void; off?: (e: string, cb: () => void) => void } }).__lenis;
     if (lenis && typeof lenis.on === "function") {
       lenis.on("scroll", handleScroll);
     }
 
-    // Observe wrapper resize to instantly recalculate when layout reflows
     let resizeObserver: ResizeObserver | null = null;
     const wrapper = timelineWrapperRef.current;
     if (typeof ResizeObserver !== "undefined" && wrapper) {
@@ -270,7 +325,7 @@ export const ExperienceSection: React.FC<{
       resizeObserver.observe(wrapper);
     }
 
-    handleScroll();
+    updateTimeline();
 
     return () => {
       window.removeEventListener("scroll", handleScroll);
@@ -280,6 +335,9 @@ export const ExperienceSection: React.FC<{
       }
       if (resizeObserver) {
         resizeObserver.disconnect();
+      }
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
       }
     };
   }, []);
@@ -296,7 +354,12 @@ export const ExperienceSection: React.FC<{
       const rect = el.getBoundingClientRect();
       const targetY =
         window.scrollY + rect.top + nodeCenterOffset - window.innerHeight * 0.52;
-      window.scrollTo({ top: targetY, behavior: "smooth" });
+      const lenis = (window as unknown as { __lenis?: { scrollTo: (t: number, o?: { duration?: number }) => void } }).__lenis;
+      if (lenis) {
+        lenis.scrollTo(targetY, { duration: 0.9 });
+      } else {
+        window.scrollTo({ top: targetY, behavior: "smooth" });
+      }
     }
   };
 
@@ -307,8 +370,8 @@ export const ExperienceSection: React.FC<{
     hasDraggedRef.current = false;
     setIsDragging(true);
     dragStartRef.current = {
-      startX: e.clientX - pos.x,
-      startY: e.clientY - pos.y,
+      startX: e.clientX - posRef.current.x,
+      startY: e.clientY - posRef.current.y,
     };
   };
 
@@ -318,7 +381,7 @@ export const ExperienceSection: React.FC<{
 
     const targetX = e.clientX - dragStartRef.current.startX;
     const targetY = e.clientY - dragStartRef.current.startY;
-    if (Math.hypot(targetX - pos.x, targetY - pos.y) > 3) {
+    if (Math.hypot(targetX - posRef.current.x, targetY - posRef.current.y) > 3) {
       hasDraggedRef.current = true;
     }
 
@@ -348,23 +411,14 @@ export const ExperienceSection: React.FC<{
   };
 
   const handleBadgeClick = () => {
-    // In mobile view, tap to swap is removed - only drag is kept
     if (typeof window !== "undefined" && window.innerWidth <= 768) {
       return;
     }
-    // Prevent swap if the badge was actively dragged
     if (hasDraggedRef.current) {
       return;
     }
     setPhotoIndex((prev) => (prev + 1) % STORY_PHOTOS.length);
   };
-
-  // Calculate dynamic SVG lanyard path from fixed top origin to moving badge clip
-  const anchorX = 160;
-  const anchorY = 0;
-  const clipX = 160 + pos.x;
-  const clipY = 80 + pos.y;
-  const controlY = anchorY + (clipY - anchorY) * 0.5;
 
   return (
     <section
@@ -517,7 +571,8 @@ export const ExperienceSection: React.FC<{
               <svg className="id-lanyard-svg" viewBox="0 0 320 600">
                 {/* Left Strap Band */}
                 <path
-                  d={`M ${anchorX - 18} ${anchorY} Q ${anchorX - 10 + pos.x * 0.3} ${controlY} ${clipX - 12} ${clipY}`}
+                  ref={strapLeftRef}
+                  d="M 142 0 Q 150 40 148 80"
                   fill="none"
                   stroke="#1c1c1c"
                   strokeWidth="22"
@@ -525,7 +580,8 @@ export const ExperienceSection: React.FC<{
                 />
                 {/* Right Strap Band (Two-tone Accent) */}
                 <path
-                  d={`M ${anchorX + 18} ${anchorY} Q ${anchorX + 10 + pos.x * 0.3} ${controlY} ${clipX + 12} ${clipY}`}
+                  ref={strapRightRef}
+                  d="M 178 0 Q 170 40 172 80"
                   fill="none"
                   stroke="#3a3a3a"
                   strokeWidth="22"
@@ -533,7 +589,8 @@ export const ExperienceSection: React.FC<{
                 />
                 {/* Center Seam Stripe */}
                 <path
-                  d={`M ${anchorX} ${anchorY} Q ${anchorX + pos.x * 0.3} ${controlY} ${clipX} ${clipY}`}
+                  ref={strapCenterRef}
+                  d="M 160 0 Q 160 40 160 80"
                   fill="none"
                   stroke="#111111"
                   strokeWidth="3"
@@ -547,10 +604,8 @@ export const ExperienceSection: React.FC<{
 
               {/* Physical Swinging Badge Unit */}
               <div
+                ref={badgeUnitRef}
                 className={`id-badge-unit ${isDragging ? "is-dragging" : ""}`}
-                style={{
-                  transform: `translate3d(${pos.x}px, ${pos.y}px, 0) rotate(${pos.rotate}deg)`,
-                }}
                 onPointerDown={handlePointerDown}
                 onPointerMove={handlePointerMove}
                 onPointerUp={handlePointerUp}

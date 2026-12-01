@@ -24,7 +24,7 @@ export const RibbonTransition: React.FC<RibbonTransitionProps> = ({
 
     const completeTimer = setTimeout(() => {
       onComplete();
-    }, 2800);
+    }, 3250);
 
     return () => {
       clearTimeout(enterTimer);
@@ -33,7 +33,7 @@ export const RibbonTransition: React.FC<RibbonTransitionProps> = ({
     };
   }, [onReveal, onComplete]);
 
-  const marqueeText = "SAM JERISH D. ".repeat(15);
+  const marqueeText = "SAM JERISH D. ".repeat(8);
 
   return (
     <div className={`intro-container phase-${phase}`}>

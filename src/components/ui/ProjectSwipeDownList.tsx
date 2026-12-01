@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import "./ProjectSwipeDownList.css";
 import type { Project } from "../../data/projects";
-import { FiChevronDown, FiExternalLink, FiGithub } from "react-icons/fi";
+import { FiChevronDown, FiExternalLink, FiEye, FiGithub } from "react-icons/fi";
+import { ProjectModal } from "./ProjectModal";
 
 interface ProjectSwipeDownListProps {
   projects: Project[];
@@ -11,6 +12,10 @@ export const ProjectSwipeDownList: React.FC<ProjectSwipeDownListProps> = ({
   projects,
 }) => {
   const [openId, setOpenId] = useState<number | null>(null);
+  const [modalState, setModalState] = useState<{
+    project: Project | null;
+    originElement: HTMLElement | null;
+  }>({ project: null, originElement: null });
 
   const handleToggle = (projectId: number) => {
     setOpenId((prev) => (prev === projectId ? null : projectId));
@@ -124,14 +129,26 @@ export const ProjectSwipeDownList: React.FC<ProjectSwipeDownListProps> = ({
                       </div>
                     )}
 
-                    {/* Live Project & GitHub Actions */}
+                    {/* View Browser Window, Live Project & GitHub Actions */}
                     <div className="drawer-actions">
+                      <button
+                        type="button"
+                        className="drawer-live-btn"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setModalState({ project, originElement: e.currentTarget });
+                        }}
+                        aria-label={`View problem, solution and work for ${project.name}`}
+                      >
+                        <FiEye />
+                        <span>View</span>
+                      </button>
                       {hasLive && (
                         <a
                           href={project.link}
                           target="_blank"
                           rel="noreferrer"
-                          className="drawer-live-btn"
+                          className="drawer-github-btn"
                           onClick={(e) => e.stopPropagation()}
                           aria-label={`Open live demo for ${project.name}`}
                         >
@@ -160,6 +177,13 @@ export const ProjectSwipeDownList: React.FC<ProjectSwipeDownListProps> = ({
           </div>
         );
       })}
+
+      <ProjectModal
+        project={modalState.project}
+        isOpen={Boolean(modalState.project)}
+        originElement={modalState.originElement}
+        onClose={() => setModalState({ project: null, originElement: null })}
+      />
     </div>
   );
 };

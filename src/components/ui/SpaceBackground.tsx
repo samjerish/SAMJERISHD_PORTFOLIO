@@ -22,9 +22,9 @@ export const SpaceBackground: React.FC<SpaceBackgroundProps> = ({
   const [stars] = useState(() => {
     const isMobile = typeof window !== "undefined" && window.innerWidth <= 768;
     return {
-      small: generateStars(isMobile ? 180 : 600),
-      medium: generateStars(isMobile ? 50 : 180),
-      large: generateStars(isMobile ? 15 : 40),
+      small: generateStars(isMobile ? 100 : 240),
+      medium: generateStars(isMobile ? 35 : 70),
+      large: generateStars(isMobile ? 12 : 22),
     };
   });
 

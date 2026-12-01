@@ -211,3 +211,24 @@ body.light-mode .mood-btn.active {
   color: #111111;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
 }
+
+@media (max-width: 768px) {
+  .theme-switcher-container {
+    top: calc(env(safe-area-inset-top, 0px) + 12px);
+    right: 12px;
+    transform: none;
+    gap: 0.65rem;
+  }
+
+  .theme-switcher-toggle {
+    width: 40px;
+    height: 40px;
+    font-size: 1.2rem;
+  }
+
+  .theme-switcher-menu {
+    width: min(240px, calc(100vw - 24px));
+    padding: 1.1rem;
+    transform-origin: top right;
+  }
+}

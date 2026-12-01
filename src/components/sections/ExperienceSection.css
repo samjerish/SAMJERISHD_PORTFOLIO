@@ -43,8 +43,8 @@
 .id-card-assembly {
   position: relative;
   width: 100%;
-  max-width: 420px;
-  height: 680px;
+  max-width: 400px;
+  height: clamp(500px, 66vh, 620px);
   display: flex;
   justify-content: center;
   align-items: flex-start;
@@ -357,8 +357,6 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  position: sticky;
-  top: calc(50vh - 340px);
   align-self: center;
   margin-top: 0;
   padding-top: 0;

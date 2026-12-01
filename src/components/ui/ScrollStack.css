@@ -21,28 +21,28 @@
 .scroll-stack-card-wrapper {
   position: sticky;
   width: 100%;
-  margin-bottom: clamp(70px, 11vh, 100px);
+  margin-bottom: clamp(44px, 7vh, 72px);
   perspective: 1200px;
   will-change: transform;
 }
 
 .scroll-stack-card-wrapper:last-child {
-  margin-bottom: clamp(90px, 14vh, 130px);
+  margin-bottom: clamp(56px, 9vh, 88px);
 }
 
 /* Pinned Card Body - Monochromatic Luxury Baseline with Crisp Stack Edges */
 .scroll-stack-card {
   position: relative;
   width: 100%;
-  height: 520px;
-  min-height: 520px;
-  max-height: 520px;
+  height: clamp(390px, 56vh, 480px);
+  min-height: 390px;
+  max-height: calc(100vh - 120px);
   background: #111215;
   background: radial-gradient(ellipse at 50% -10%, #1c1d21 0%, #111215 45%, #0a0a0c 100%);
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-top: 1px solid rgba(255, 255, 255, 0.28);
   border-radius: 24px;
-  padding: clamp(1.8rem, 2.8vw, 2.4rem) clamp(2rem, 3.4vw, 3rem);
+  padding: clamp(1.4rem, 2.4vw, 2.2rem) clamp(1.6rem, 3vw, 2.8rem);
   box-shadow:
     0 -12px 28px rgba(0, 0, 0, 0.75),
     0 28px 70px rgba(0, 0, 0, 0.95),
@@ -50,14 +50,14 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 1.6rem;
+  gap: clamp(1rem, 2vh, 1.5rem);
   cursor: default;
   overflow: hidden;
   user-select: none;
   transform-style: preserve-3d;
   backface-visibility: hidden;
   opacity: 1 !important;
-  will-change: transform, filter;
+  will-change: transform;
   transition:
     border-color 0.25s ease,
     box-shadow 0.25s ease;
@@ -203,21 +203,43 @@
   text-align: left;
 }
 
-/* 3-Line Clean Project Description */
+/* Project Description */
 .stack-card-description {
   font-family: var(--font-primary, sans-serif);
-  font-size: clamp(0.92rem, 1.02vw, 0.98rem);
-  line-height: 1.62;
+  font-size: clamp(0.85rem, 0.94vw, 0.93rem);
+  line-height: 1.52;
   color: #d4d4d8;
   margin: 0;
   display: -webkit-box;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
+  -webkit-line-clamp: 6;
+  line-clamp: 6;
   -webkit-box-orient: vertical;
   overflow: hidden;
   text-overflow: ellipsis;
   text-align: left;
   width: 100%;
+}
+
+.scroll-stack-card.is-highlighted-card .stack-card-description {
+  -webkit-line-clamp: 7;
+  line-clamp: 7;
+  font-size: clamp(0.84rem, 0.92vw, 0.91rem);
+  line-height: 1.5;
+  color: #e4e4e7;
+}
+
+.stack-highlight-badge {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #bae6fd;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  padding: 4px 11px;
+  border-radius: 9999px;
+  letter-spacing: 0.03em;
+  margin-left: 4px;
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.18);
 }
 
 /* Clean Alignment of Tech Stack Pills */
@@ -367,10 +389,10 @@
 .stack-device-frame {
   position: relative;
   width: 100%;
-  max-width: 540px;
-  height: clamp(260px, 32vw, 340px);
+  max-width: 520px;
+  height: clamp(220px, 34vh, 310px);
   background: #090a0e;
-  border: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
   outline: none !important;
   border-radius: 18px !important;
   box-shadow:
@@ -380,7 +402,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 8px;
+  padding: 0;
   transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -389,7 +411,7 @@
 .stack-card-media:hover .stack-device-frame,
 .scroll-stack-card:hover .stack-device-frame {
   transform: translateY(-2px);
-  border: none !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
 }
 
 .stack-device-notch,
@@ -401,7 +423,7 @@
   position: relative;
   width: 100%;
   height: 100%;
-  border-radius: 14px !important;
+  border-radius: inherit !important;
   border: none !important;
   outline: none !important;
   overflow: hidden !important;
@@ -414,10 +436,10 @@
 .stack-project-img {
   width: 100%;
   height: 100%;
-  object-fit: contain !important;
-  object-position: center center;
+  object-fit: cover !important;
+  object-position: top center;
   display: block;
-  border-radius: 14px !important;
+  border-radius: 0 !important;
   border: none !important;
   outline: none !important;
   transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
@@ -436,6 +458,29 @@
    (ALL GLOWING COLORS REMOVED)
    Subtly alternating shades of obsidian black & charcoal grays
    =================================================== */
+
+/* Project 0: Dynamic Tooling Systems Official Website (Standard Monochromatic Slate) */
+.theme-dts {
+  background: radial-gradient(ellipse at 50% -10%, #222328 0%, #141519 45%, #0b0b0e 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.13) !important;
+  box-shadow:
+    0 -10px 30px rgba(0, 0, 0, 0.8),
+    0 30px 80px rgba(0, 0, 0, 0.95),
+    inset 0 1px 1px rgba(255, 255, 255, 0.17) !important;
+}
+.theme-dts .stack-brand-icon {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+.theme-dts .stack-tech-badge {
+  color: #d4d4d8 !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+.theme-dts:hover {
+  border-color: rgba(255, 255, 255, 0.3) !important;
+}
 
 /* Project 1: Deep Jet Obsidian & Subtle Ash */
 .theme-focusflow {
@@ -587,29 +632,29 @@
     padding-bottom: 1.5rem;
   }
 
-  /* Pinned Sticky Stacking Cards on Mobile View - Visible stacked layers */
+  /* Pinned Sticky Stacking Cards on Mobile View - Visible stacked layers without scroll trap */
   .scroll-stack-card-wrapper {
     position: sticky;
-    margin-bottom: clamp(40px, 8vh, 60px);
+    margin-bottom: clamp(28px, 5vh, 44px);
     perspective: 1000px;
     will-change: transform;
   }
 
   .scroll-stack-card-wrapper:last-child {
-    margin-bottom: clamp(60px, 10vh, 80px);
+    margin-bottom: clamp(36px, 6vh, 56px);
   }
 
   .scroll-stack-card {
+    height: auto;
     min-height: auto;
-    max-height: calc(100vh - 72px);
-    overflow-y: auto;
+    max-height: none;
+    overflow: hidden;
     padding: 1rem 1.1rem;
     border-radius: 18px;
     gap: 0.85rem;
     cursor: default;
-    overflow-x: hidden;
     transform-origin: top center;
-    will-change: transform, opacity, filter;
+    will-change: transform;
   }
 
   .stack-card-header {
@@ -628,15 +673,18 @@
 
   .stack-photo-frame,
   .stack-device-frame {
-    border: none !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
     border-radius: 14px !important;
-    height: clamp(150px, 24vh, 200px);
+    height: clamp(160px, 25vh, 210px);
+    padding: 0;
   }
 
   .stack-device-screen,
   .stack-project-img {
     border: none !important;
-    border-radius: 14px !important;
+    border-radius: 0 !important;
+    object-fit: cover !important;
+    object-position: top center;
   }
 
   .stack-card-info {
@@ -653,12 +701,30 @@
     line-height: 1.35;
   }
 
+  .stack-card-brand {
+    flex-wrap: wrap;
+  }
+
   .stack-card-description {
     font-size: 0.84rem;
     line-height: 1.45;
     -webkit-line-clamp: 3;
     line-clamp: 3;
     min-height: auto;
+  }
+
+  .scroll-stack-card.is-highlighted-card .stack-card-description {
+    -webkit-line-clamp: unset;
+    line-clamp: unset;
+    overflow: visible;
+    font-size: 0.83rem;
+    line-height: 1.48;
+  }
+
+  .stack-highlight-badge {
+    font-size: 0.64rem;
+    padding: 3px 9px;
+    margin-left: 0;
   }
 
   .stack-card-pills {
@@ -731,8 +797,13 @@
     font-size: 0.72rem;
   }
 
+  .stack-photo-frame,
+  .stack-device-frame {
+    height: 165px;
+  }
+
   .stack-device-screen {
-    height: 140px;
+    height: 100%;
   }
 
   .stack-card-headline {

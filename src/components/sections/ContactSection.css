@@ -10,14 +10,14 @@
   width: 100%;
   background-color: transparent;
   color: #ffffff;
-  padding: clamp(4.5rem, 7vh, 7rem) 0 clamp(2.5rem, 5vh, 4rem) 0;
+  padding: clamp(4rem, 7vh, 6rem) 0 clamp(2rem, 4vh, 3rem) 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
-  min-height: clamp(420px, 55vh, 600px);
+  min-height: clamp(460px, 60vh, 620px);
   box-sizing: border-box;
-  overflow-x: hidden;
+  overflow: hidden;
   font-family: var(--font-primary, "Inter", sans-serif);
 
   /* Scroll animation entrance */
@@ -33,6 +33,26 @@
   transform: translateY(0);
 }
 
+.contact-hyperspeed-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.85) 26%,
+    black 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.85) 26%,
+    black 100%
+  );
+}
+
 .dark-contact-content {
   display: flex;
   flex-direction: column;
@@ -42,7 +62,13 @@
   box-sizing: border-box;
   margin: 0 auto;
   position: relative;
-  z-index: 2;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.dark-contact-content a,
+.dark-contact-content button {
+  pointer-events: auto;
 }
 
 /* ===================================================
@@ -76,8 +102,8 @@
   display: flex;
   justify-content: flex-end;
   align-items: flex-end;
-  width: auto;
-  max-width: clamp(220px, 22vw, 360px);
+  width: clamp(220px, 24vw, 350px);
+  height: clamp(280px, 38vh, 410px);
   background: transparent !important;
   border: none !important;
   outline: none !important;
@@ -109,22 +135,20 @@
   transform: translateY(-4px) scale(1.02);
 }
 
-.contact-corner-photo {
-  width: auto;
-  max-width: 100%;
-  height: auto;
-  max-height: clamp(280px, 38vh, 420px);
-  object-fit: contain;
-  object-position: bottom right;
+.contact-corner-halftone {
+  width: 100%;
+  height: 100%;
   display: block;
   background: transparent !important;
   border: none !important;
   outline: none !important;
   box-shadow: none !important;
   user-select: none;
-  pointer-events: auto;
-  filter: drop-shadow(0 12px 30px rgba(0, 0, 0, 0.45));
-  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  mix-blend-mode: screen;
+}
+
+body.light-mode .contact-corner-halftone {
+  mix-blend-mode: multiply;
 }
 
 /* ===================================================
@@ -307,6 +331,9 @@
    =================================================== */
 
 .contact-bottom-watermark {
+  position: relative;
+  z-index: 3;
+  pointer-events: none;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -316,7 +343,7 @@
   font-size: 0.78rem;
   font-weight: 400;
   letter-spacing: 0.08em;
-  color: rgba(255, 255, 255, 0.25);
+  color: rgba(255, 255, 255, 0.45);
   text-transform: uppercase;
   padding: clamp(3rem, 6vh, 4.5rem) 1.5rem 0 1.5rem;
   box-sizing: border-box;
@@ -349,12 +376,10 @@
   }
 
   .contact-photo-wrapper {
+    width: 250px;
+    height: 300px;
     max-width: 260px;
     margin-left: auto;
-  }
-
-  .contact-corner-photo {
-    max-height: 300px;
   }
 
   .contact-hero-header h1 {
@@ -411,19 +436,26 @@
     font-size: 0.84rem;
   }
 
-  .contact-photo-wrapper {
-    max-width: 280px;
+  .contact-photo-container {
+    justify-content: center;
+    margin-top: 1rem;
   }
 
-  .contact-corner-photo {
-    max-height: 280px;
+  .contact-photo-wrapper {
+    width: 220px;
+    height: 260px;
+    max-width: 240px;
+    margin: 0 auto;
   }
 
   .contact-bottom-watermark {
     font-size: 0.68rem;
     letter-spacing: 0.05em;
     gap: 0.4rem;
-    padding: 2.5rem 1rem 0 1rem;
+    padding: 2rem 1rem 0 1rem;
+    white-space: normal;
+    flex-wrap: wrap;
+    text-align: center;
   }
 }
 

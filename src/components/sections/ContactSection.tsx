@@ -3,6 +3,8 @@ import "./ContactSection.css";
 import { Mail } from "lucide-react";
 import { FiGithub, FiInstagram, FiLinkedin } from "react-icons/fi";
 import githubBannerImg from "../../assets/github_banner.png";
+import { Hyperspeed } from "../ui/Hyperspeed";
+import { HalftoneReveal } from "../ui/HalftoneReveal";
 
 interface ContactSectionProps {
   onNavigate?: (
@@ -13,8 +15,25 @@ interface ContactSectionProps {
 export const ContactSection: React.FC<ContactSectionProps> = () => {
   const [isVisible, setIsVisible] = useState(false);
   const [wordIndex, setWordIndex] = useState(0);
+  const [isLightMode, setIsLightMode] = useState(() =>
+    typeof document !== "undefined"
+      ? document.body.classList.contains("light-mode")
+      : false,
+  );
   const words = ["build", "create", "make"];
   const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const syncTheme = () => {
+      setIsLightMode(document.body.classList.contains("light-mode"));
+    };
+    const observer = new MutationObserver(syncTheme);
+    observer.observe(document.body, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -50,6 +69,34 @@ export const ContactSection: React.FC<ContactSectionProps> = () => {
       id="contact"
       className={`dark-contact-section ${isVisible ? "is-visible" : ""}`}
     >
+      <div className="contact-hyperspeed-layer" aria-hidden="true">
+        <Hyperspeed
+          curve="winding"
+          curvature={1}
+          speed={1}
+          boost={3}
+          fov={90}
+          boostFov={130}
+          lanes={3}
+          roadWidth={10}
+          medianWidth={2}
+          density={40}
+          trailLength={1}
+          lightSize={1}
+          poles={20}
+          dust={100}
+          glow={0.6}
+          reflections={0.5}
+          roadOpacity={0.1}
+          steer={0.35}
+          tailColors={["#d856bf", "#6750a2", "#c247ac"]}
+          headColors={["#03b3c3", "#0e5ea5", "#324555"]}
+          poleColors={["#03b3c3"]}
+          theme={isLightMode ? "light" : "dark"}
+          interactive
+        />
+      </div>
+
       <div className="dark-contact-content">
         <div className="contact-main-grid">
           {/* Left Column: Header & Actions */}
@@ -128,12 +175,17 @@ export const ContactSection: React.FC<ContactSectionProps> = () => {
               data-cursor-text="GITHUB"
               aria-label="Sam Jerish D"
             >
-              <img
+              <HalftoneReveal
                 src={githubBannerImg}
-                alt="Sam Jerish D"
-                className="contact-corner-photo"
-                loading="lazy"
-                draggable={false}
+                fit="contain"
+                mode="mono"
+                shape="dot"
+                cellSize={6}
+                angle={45}
+                inkColor={isLightMode ? "#120f17" : "#f4f1ea"}
+                paperColor={isLightMode ? "#f5f5f7" : "#000000"}
+                revealRadius={160}
+                className="contact-corner-halftone"
               />
             </a>
           </div>

@@ -49,6 +49,7 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({
   const springY = useSpring(mouseY, { damping: 26, stiffness: 320, mass: 0.4 });
 
   const activeTargetRef = useRef<HTMLElement | null>(null);
+  const isVisibleRef = useRef(false);
 
   useEffect(() => {
     if (isTouchDevice) return;
@@ -61,19 +62,24 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({
       mouseX.set(e.clientX);
       mouseY.set(e.clientY);
 
-      if (!isVisible) setIsVisible(true);
+      if (!isVisibleRef.current) {
+        isVisibleRef.current = true;
+        setIsVisible(true);
+      }
     };
 
     const handleMouseDown = () => setIsPressed(true);
     const handleMouseUp = () => setIsPressed(false);
 
     const handleMouseLeave = () => {
+      isVisibleRef.current = false;
       setIsVisible(false);
       setIsHovered(false);
       setTargetRect(null);
     };
 
     const handleMouseEnter = () => {
+      isVisibleRef.current = true;
       setIsVisible(true);
     };
 
@@ -143,7 +149,7 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({
       document.removeEventListener("mouseenter", handleMouseEnter);
       document.removeEventListener("mouseover", handleMouseOver);
     };
-  }, [isVisible, hideDefaultCursor, mouseX, mouseY, targetSelector]);
+  }, [isTouchDevice, hideDefaultCursor, mouseX, mouseY, targetSelector]);
 
   if (isTouchDevice) return null;
 

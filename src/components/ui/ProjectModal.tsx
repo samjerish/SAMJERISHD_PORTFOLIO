@@ -1,36 +1,178 @@
-import React, { useEffect, useState, useCallback, useRef } from "react";
+import React, { useEffect, useLayoutEffect, useState, useCallback, useRef } from "react";
 import { createPortal } from "react-dom";
 import "./ProjectModal.css";
 import type { Project } from "../../data/projects";
-import { FiX, FiExternalLink, FiGithub } from "react-icons/fi";
+import { ArrowUpRight } from "lucide-react";
+import { FiGithub, FiLock, FiX } from "react-icons/fi";
 
 interface ProjectModalProps {
   project: Project | null;
   isOpen: boolean;
+  originElement?: HTMLElement | null;
   onClose: () => void;
 }
 
 export const ProjectModal: React.FC<ProjectModalProps> = ({
   project,
   isOpen,
+  originElement,
   onClose,
 }) => {
   const [isClosing, setIsClosing] = useState(false);
   const [swipeOffset, setSwipeOffset] = useState(0);
   const [isSwiping, setIsSwiping] = useState(false);
+
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const windowRef = useRef<HTMLDivElement>(null);
+  const isClosingRef = useRef(false);
+  const lastOriginRectRef = useRef<DOMRect | null>(null);
   const touchStartXRef = useRef(0);
   const touchStartYRef = useRef(0);
   const touchStartTimeRef = useRef(0);
   const isGestureActiveRef = useRef(false);
 
+  const getOriginDelta = useCallback((modalRect: DOMRect) => {
+    const rect =
+      originElement && document.contains(originElement)
+        ? originElement.getBoundingClientRect()
+        : lastOriginRectRef.current;
+
+    if (!rect) return null;
+    lastOriginRectRef.current = rect;
+
+    const originCenterX = rect.left + rect.width / 2;
+    const originCenterY = rect.top + rect.height / 2;
+    const modalCenterX = modalRect.left + modalRect.width / 2;
+    const modalCenterY = modalRect.top + modalRect.height / 2;
+
+    const dx = originCenterX - modalCenterX;
+    const dy = originCenterY - modalCenterY;
+    const sx = Math.max(0.06, Math.min(0.45, rect.width / Math.max(1, modalRect.width)));
+    const sy = Math.max(0.06, Math.min(0.45, rect.height / Math.max(1, modalRect.height)));
+    const scale = Math.max(0.08, Math.min(sx, sy));
+
+    return { dx, dy, scale };
+  }, [originElement]);
+
+  // Zoom IN from the clicked View button when opening
+  useLayoutEffect(() => {
+    if (!isOpen || !project) return;
+    isClosingRef.current = false;
+    setIsClosing(false);
+
+    const winEl = windowRef.current;
+    const ovEl = overlayRef.current;
+    if (!winEl) return;
+
+    const modalRect = winEl.getBoundingClientRect();
+    const delta = getOriginDelta(modalRect);
+
+    if (ovEl) {
+      ovEl.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: 320,
+        easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+        fill: "both",
+      });
+    }
+
+    if (delta) {
+      winEl.animate(
+        [
+          {
+            opacity: 0.15,
+            transform: `translate3d(${delta.dx}px, ${delta.dy}px, 0) scale(${delta.scale})`,
+            borderRadius: "48px",
+          },
+          {
+            opacity: 1,
+            transform: "translate3d(0, 0, 0) scale(1)",
+            borderRadius: "22px",
+          },
+        ],
+        {
+          duration: 420,
+          easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+          fill: "both",
+        },
+      );
+    } else {
+      winEl.animate(
+        [
+          { opacity: 0, transform: "scale(0.92)" },
+          { opacity: 1, transform: "scale(1)" },
+        ],
+        {
+          duration: 320,
+          easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+          fill: "both",
+        },
+      );
+    }
+  }, [isOpen, project, getOriginDelta]);
+
+  // Zoom OUT back into the clicked View button when closing
   const handleClose = useCallback(() => {
-    if (isClosing) return;
+    if (isClosingRef.current) return;
+    isClosingRef.current = true;
     setIsClosing(true);
-    setTimeout(() => {
+
+    const winEl = windowRef.current;
+    const ovEl = overlayRef.current;
+
+    if (!winEl) {
+      onClose();
+      return;
+    }
+
+    const modalRect = winEl.getBoundingClientRect();
+    const delta = getOriginDelta(modalRect);
+
+    if (ovEl) {
+      ovEl.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: 280,
+        easing: "cubic-bezier(0.4, 0, 0.2, 1)",
+        fill: "forwards",
+      });
+    }
+
+    const anim = delta
+      ? winEl.animate(
+          [
+            {
+              opacity: 1,
+              transform: "translate3d(0, 0, 0) scale(1)",
+              borderRadius: "22px",
+            },
+            {
+              opacity: 0,
+              transform: `translate3d(${delta.dx}px, ${delta.dy}px, 0) scale(${delta.scale})`,
+              borderRadius: "48px",
+            },
+          ],
+          {
+            duration: 320,
+            easing: "cubic-bezier(0.4, 0, 0.2, 1)",
+            fill: "forwards",
+          },
+        )
+      : winEl.animate(
+          [
+            { opacity: 1, transform: "scale(1)" },
+            { opacity: 0, transform: "scale(0.92)" },
+          ],
+          {
+            duration: 240,
+            easing: "ease",
+            fill: "forwards",
+          },
+        );
+
+    anim.onfinish = () => {
+      isClosingRef.current = false;
       setIsClosing(false);
       onClose();
-    }, 220);
-  }, [isClosing, onClose]);
+    };
+  }, [getOriginDelta, onClose]);
 
   const handleTouchStart = (e: React.TouchEvent) => {
     if (typeof window !== "undefined" && window.innerWidth > 768) return;
@@ -73,49 +215,46 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
     }
   };
 
-  // Lock background scrolling while modal is open
+  // Lock background scrolling in-place (without position: fixed) so the page stays exactly where View was clicked
   useEffect(() => {
     if (!isOpen) return;
 
-    const lenis = (window as any).__lenis;
+    const lenis = (window as unknown as {
+      __lenis?: {
+        stop?: () => void;
+        start?: () => void;
+        scrollTo?: (y: number, opts?: { immediate?: boolean; force?: boolean }) => void;
+      };
+    }).__lenis;
+
+    const savedScrollY =
+      window.scrollY ||
+      window.pageYOffset ||
+      document.documentElement.scrollTop;
+
     if (lenis && typeof lenis.stop === "function") {
       lenis.stop();
     }
 
-    const scrollY =
-      window.scrollY ||
-      window.pageYOffset ||
-      document.documentElement.scrollTop;
-    const originalBodyPosition = document.body.style.position;
-    const originalBodyTop = document.body.style.top;
-    const originalBodyWidth = document.body.style.width;
     const originalBodyOverflow = document.body.style.overflow;
     const originalHtmlOverflow = document.documentElement.style.overflow;
 
-    document.body.style.position = "fixed";
-    document.body.style.top = `-${scrollY}px`;
-    document.body.style.left = "0";
-    document.body.style.right = "0";
-    document.body.style.width = "100%";
     document.body.style.overflow = "hidden";
     document.documentElement.style.overflow = "hidden";
+    document.documentElement.classList.add("modal-open");
     document.body.classList.add("modal-open");
 
     return () => {
-      document.body.style.position = originalBodyPosition;
-      document.body.style.top = originalBodyTop;
-      document.body.style.left = "";
-      document.body.style.right = "";
-      document.body.style.width = originalBodyWidth;
       document.body.style.overflow = originalBodyOverflow;
       document.documentElement.style.overflow = originalHtmlOverflow;
+      document.documentElement.classList.remove("modal-open");
       document.body.classList.remove("modal-open");
 
-      window.scrollTo(0, scrollY);
+      window.scrollTo(0, savedScrollY);
       if (lenis) {
         if (typeof lenis.start === "function") lenis.start();
         if (typeof lenis.scrollTo === "function") {
-          lenis.scrollTo(scrollY, { immediate: true });
+          lenis.scrollTo(savedScrollY, { immediate: true, force: true });
         }
       }
     };
@@ -141,14 +280,30 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
     ? project.link.replace(/^https?:\/\//, "").replace(/\/$/, "")
     : project.githubUrl
       ? project.githubUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")
-      : `local://${project.name.toLowerCase().replace(/[^a-z0-9]/g, "-")}.internal`;
+      : `samjerish.dev/${project.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+
+  const problemText =
+    project.problemStatement ||
+    project.aiInsights?.problem ||
+    project.summaryLines[0];
+  const solutionText =
+    project.solution ||
+    project.summaryLines[1] ||
+    project.description;
+  const myWorkItems =
+    project.myWork && project.myWork.length > 0
+      ? project.myWork
+      : project.summaryLines;
+  const usageText =
+    project.usage || project.impact || project.aiInsights?.impact || "";
 
   return createPortal(
     <div
-      className={`modal-overlay ${isClosing ? "is-closing" : ""}`}
+      ref={overlayRef}
+      className="pm-overlay"
+      data-lenis-prevent
       style={{
         opacity: isSwiping ? Math.max(0, 1 - swipeOffset / 350) : undefined,
-        transition: isSwiping ? "none" : undefined,
       }}
       onClick={handleClose}
       onWheel={(e) => e.stopPropagation()}
@@ -160,7 +315,8 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
       role="presentation"
     >
       <div
-        className={`dev-modal-container ${isClosing ? "is-closing" : ""}`}
+        ref={windowRef}
+        className="pm-window"
         style={{
           transform: isSwiping ? `translate3d(${swipeOffset}px, 0, 0)` : undefined,
           transition: isSwiping ? "none" : undefined,
@@ -172,91 +328,76 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="dev-modal-project-title"
+        aria-labelledby="pm-project-title"
       >
-        {/* Top Window Chrome Bar */}
-        <div className="dev-modal-topbar">
-          <div className="dev-window-controls">
+        {/* Minimal Monochromatic Browser Topbar matching portfolio aesthetic */}
+        <header className="pm-topbar">
+          <div className="pm-window-dots" aria-hidden="true">
             <button
               type="button"
-              className="window-traffic-dot dot-close"
+              className="pm-dot pm-dot-close"
               onClick={handleClose}
-              title="Close"
               aria-label="Close window"
+              title="Close"
             />
-            <span className="window-traffic-dot dot-min" />
-            <span className="window-traffic-dot dot-max" />
-            <span className="dev-window-tab-title">
-              {project.brandName || project.name}
-            </span>
+            <span className="pm-dot" />
+            <span className="pm-dot" />
           </div>
 
-          <div className="dev-topbar-meta">
-            <span className="dev-meta-pill">{project.tag || "Featured Project"}</span>
-            {project.date && (
-              <span className="dev-meta-date">{project.date}</span>
-            )}
+          <div className="pm-address-pill">
+            <FiLock size={11} className="pm-address-lock" aria-hidden="true" />
+            <span className="pm-address-text">{displayUrl}</span>
           </div>
 
           <button
             type="button"
-            className="dev-close-action-btn"
+            className="pm-close-btn"
             onClick={handleClose}
-            aria-label="Close preview"
-            title="Close (Esc)"
+            aria-label="Close project view"
             data-cursor-text="CLOSE"
           >
-            <span className="dev-close-esc-badge">ESC</span>
-            <FiX size={16} />
+            <span className="pm-esc-label">ESC</span>
+            <FiX size={15} />
           </button>
-        </div>
+        </header>
 
-        {/* Two-Column Landscape Grid (Strict No-Scroll on Desktop) */}
-        <div className="dev-modal-body">
-          {/* Left Column: Realistic Browser Mockup Frame with Contained Screenshot */}
-          <div className="dev-col-preview">
-            <div className="dev-browser-window">
-              {/* Browser Address Bar */}
-              <div className="dev-browser-header">
-                <div className="dev-address-capsule">
-                  <span className="dev-lock-icon" aria-hidden="true">
-                    🔒
-                  </span>
-                  <span className="dev-address-text">{displayUrl}</span>
-                </div>
-                {isLiveProject && (
-                  <span className="dev-live-indicator">
-                    <span className="live-pulse-dot" />
-                    <span>ONLINE</span>
-                  </span>
-                )}
-              </div>
-
-              {/* Contained Screenshot Viewport */}
-              <div className="dev-screenshot-viewport">
-                <img
-                  src={project.image}
-                  alt={project.name}
-                  className="dev-screenshot-img"
-                  loading="eager"
-                  draggable={false}
-                />
-              </div>
+        {/* Clean Two-Column Content */}
+        <div className="pm-body" data-lenis-prevent>
+          {/* Left Column: Browser Preview Frame + Tech Stack + Actions */}
+          <div className="pm-media-col">
+            <div className="pm-screenshot-frame">
+              <img
+                src={project.image}
+                alt={`${project.brandName || project.name} preview`}
+                className="pm-screenshot-img"
+                draggable={false}
+              />
             </div>
 
-            {/* Action Bar Beneath Browser Window */}
-            <div className="dev-action-bar">
+            {project.techStack && project.techStack.length > 0 && (
+              <div className="pm-block">
+                <span className="pm-kicker">TECH STACK</span>
+                <div className="pm-tech-list">
+                  {project.techStack.map((tech, idx) => (
+                    <span key={idx} className="pm-tech-chip">
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="pm-actions">
               {isLiveProject && (
                 <a
                   href={project.link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="dev-visit-btn"
+                  className="pm-btn-primary"
                   data-cursor-text="VISIT"
-                  aria-label={`Open live application of ${project.name}`}
                 >
-                  <span>Open Live App</span>
-                  <FiExternalLink size={13} />
+                  <span>Visit Website</span>
+                  <ArrowUpRight size={15} strokeWidth={2.2} />
                 </a>
               )}
               {hasGithub && (
@@ -264,64 +405,59 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                   href={project.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="dev-github-btn"
-                  data-cursor-text="GITHUB"
-                  aria-label={`View ${project.name} source code on GitHub`}
+                  className="pm-btn-secondary"
+                  data-cursor-text="CODE"
                 >
-                  <FiGithub size={13} />
-                  <span>GitHub Repository</span>
+                  <FiGithub size={15} />
+                  <span>Source Code</span>
                 </a>
               )}
             </div>
           </div>
 
-          {/* Right Column: Engineering Details, Architecture & Tech Stack */}
-          <div className="dev-col-narrative">
-            {/* Title & Headline */}
-            <div className="dev-header-block">
-              {project.pills && project.pills.length > 0 && (
-                <div className="dev-pills-row">
-                  {project.pills.map((pill, idx) => (
-                    <span key={idx} className="dev-pill-tag">
-                      {pill}
-                    </span>
-                  ))}
-                </div>
-              )}
-
-              <h2 id="dev-modal-project-title" className="dev-title">
-                {project.name}
-              </h2>
-
-              {project.headline && (
-                <p className="dev-headline">{project.headline}</p>
-              )}
-            </div>
-
-            {/* 3-Line Concise Summary */}
-            <div className="dev-summary-box">
-              <span className="dev-section-label">Summary</span>
-              <div className="dev-summary-lines">
-                {project.summaryLines.map((line, idx) => (
-                  <div key={idx} className="dev-summary-line">
-                    <span className="dev-line-index">0{idx + 1}</span>
-                    <p className="dev-line-text">{line}</p>
-                  </div>
-                ))}
+          {/* Right Column: Editorial Monochrome Narrative */}
+          <div className="pm-details-col">
+            <div className="pm-header">
+              <div className="pm-meta-row">
+                <span className="pm-meta-tag">
+                  {project.highlightLabel || project.tag || "FEATURED WORK"}
+                </span>
+                {project.date && <span className="pm-meta-year">{project.date}</span>}
               </div>
+              <h2 id="pm-project-title" className="pm-title">
+                {project.brandName || project.name}
+              </h2>
+              {project.headline && (
+                <p className="pm-headline">{project.headline}</p>
+              )}
             </div>
 
-            {/* Tech Stack */}
-            {project.techStack && project.techStack.length > 0 && (
-              <div className="dev-tech-row">
-                <span className="dev-tech-label">Built With</span>
-                <div className="dev-tech-tags">
-                  {project.techStack.map((tech, idx) => (
-                    <span key={idx} className="dev-tech-badge">
-                      {tech}
-                    </span>
-                  ))}
-                </div>
+            <div className="pm-block">
+              <span className="pm-kicker">01 // PROBLEM STATEMENT</span>
+              <p className="pm-text">{problemText}</p>
+            </div>
+
+            <div className="pm-block">
+              <span className="pm-kicker">02 // SOLUTION</span>
+              <p className="pm-text">{solutionText}</p>
+            </div>
+
+            <div className="pm-block">
+              <span className="pm-kicker">03 // MY WORK</span>
+              <ul className="pm-work-list">
+                {myWorkItems.map((item, idx) => (
+                  <li key={idx} className="pm-work-item">
+                    <span className="pm-work-index">0{idx + 1}</span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {usageText && (
+              <div className="pm-block">
+                <span className="pm-kicker">04 // USAGE & IMPACT</span>
+                <p className="pm-text">{usageText}</p>
               </div>
             )}
           </div>

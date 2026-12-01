@@ -1,43 +1,57 @@
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect, useRef } from "react";
 import "./LoadingIntro.css";
-import { Monitor, Smartphone } from "lucide-react";
 
 interface LoadingIntroProps {
-  onComplete: (mode: "desktop" | "standard") => void;
+  onReveal?: () => void;
+  onComplete: () => void;
 }
 
-type Phase = "welcome" | "ribbons" | "exit";
+type Phase = "welcome" | "enter" | "ribbons" | "exit";
 
-export const LoadingIntro: React.FC<LoadingIntroProps> = ({ onComplete }) => {
+export const LoadingIntro: React.FC<LoadingIntroProps> = ({
+  onReveal,
+  onComplete,
+}) => {
   const [phase, setPhase] = useState<Phase>("welcome");
   const [isExiting, setIsExiting] = useState(false);
+  const timersRef = useRef<number[]>([]);
+  const rafRef = useRef<number | null>(null);
 
-  const handleEnter = useCallback(
-    (mode: "desktop" | "standard") => {
-      if (isExiting) return;
-      setIsExiting(true);
-      setPhase("ribbons");
+  useEffect(() => {
+    const timers = timersRef.current;
+    return () => {
+      timers.forEach((id) => clearTimeout(id));
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
 
-      // Sequence ribbons parting and revealing the portfolio
-      const exitTimer = setTimeout(() => {
-        setPhase("exit");
-      }, 1100);
+  const handleEnter = useCallback(() => {
+    if (isExiting) return;
+    setIsExiting(true);
+    setPhase("enter");
 
-      const completeTimer = setTimeout(() => {
-        onComplete(mode);
-      }, 2200);
+    // Wait one paint frame so ribbons mount cleanly offscreen before sliding in (zero flicker)
+    rafRef.current = requestAnimationFrame(() => {
+      rafRef.current = requestAnimationFrame(() => {
+        setPhase("ribbons");
+      });
+    });
 
-      return () => {
-        clearTimeout(exitTimer);
-        clearTimeout(completeTimer);
-      };
-    },
-    [isExiting, onComplete]
-  );
+    // Once ribbons sweep across and mask the screen, part them slowly and smoothly to reveal the website
+    const exitTimer = window.setTimeout(() => {
+      onReveal?.();
+      setPhase("exit");
+    }, 1150);
 
-  // Explicit click required to enter website
+    const completeTimer = window.setTimeout(() => {
+      onComplete();
+    }, 3000);
+
+    timersRef.current.push(exitTimer, completeTimer);
+  }, [isExiting, onReveal, onComplete]);
+
   // Repeat text for marquee ribbons transition
-  const marqueeText = "SAM JERISH D. ".repeat(15);
+  const marqueeText = "SAM JERISH D. ".repeat(8);
 
   return (
     <div className={`intro-container phase-${phase} is-initial-load`}>
@@ -60,47 +74,35 @@ export const LoadingIntro: React.FC<LoadingIntroProps> = ({ onComplete }) => {
           <h1 className="welcome-name">Sam Jerish D</h1>
           <p className="welcome-role">Developer to solve real world problems</p>
 
-          {/* Welcome Call-To-Action Options: Desktop View vs Standard View */}
-          <div className="welcome-actions-group">
-            <button
-              type="button"
-              className="welcome-enter-btn welcome-desktop-btn"
-              onClick={() => handleEnter("desktop")}
-              aria-label="Enter Desktop View"
-            >
-              <Monitor size={18} strokeWidth={2.2} />
-              <span>Enter Desktop View</span>
-            </button>
-
-            <button
-              type="button"
-              className="welcome-enter-btn welcome-standard-btn"
-              onClick={() => handleEnter("standard")}
-              aria-label="Welcome to my portfolio - Enter Standard View"
-            >
-              <Smartphone size={16} strokeWidth={2} />
-              <span>Standard View</span>
-            </button>
-          </div>
+          {/* Welcome Call-To-Action Pill Button */}
+          <button
+            type="button"
+            className="welcome-enter-btn"
+            onClick={handleEnter}
+            aria-label="Welcome to my portfolio - Enter site"
+          >
+            <span>Welcome to my portfolio</span>
+          </button>
         </div>
       </div>
 
-      {/* Marquee Ribbons Transition */}
-      <div className="ribbons-container">
-        <div className="ribbon ribbon-top">
-          <div className="marquee-content marquee-content-left">
-            <span>{marqueeText}</span>
-            <span>{marqueeText}</span>
+      {/* Marquee Ribbons Transition - mounted only when entering to guarantee zero flicker on loading page */}
+      {phase !== "welcome" && (
+        <div className="ribbons-container">
+          <div className="ribbon ribbon-top">
+            <div className="marquee-content marquee-content-left">
+              <span>{marqueeText}</span>
+              <span>{marqueeText}</span>
+            </div>
+          </div>
+          <div className="ribbon ribbon-bottom">
+            <div className="marquee-content marquee-content-right">
+              <span>{marqueeText}</span>
+              <span>{marqueeText}</span>
+            </div>
           </div>
         </div>
-        <div className="ribbon ribbon-bottom">
-          <div className="marquee-content marquee-content-right">
-            <span>{marqueeText}</span>
-            <span>{marqueeText}</span>
-          </div>
-        </div>
-      </div>
+      )}
     </div>
   );
 };
-
