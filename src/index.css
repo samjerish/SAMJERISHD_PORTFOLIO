@@ -319,10 +319,19 @@ body.light-mode img {
    and no other floating UI or widgets overlap it
    =================================================== */
 
+html.preload-active,
+body.preload-active {
+  overflow: hidden !important;
+  height: 100dvh !important;
+  overscroll-behavior: none !important;
+  touch-action: none !important;
+}
+
 html.modal-open,
 body.modal-open {
   overflow: hidden !important;
   overscroll-behavior: none !important;
+  touch-action: none !important;
 }
 
 body.modal-open .bottom-menu-bar,

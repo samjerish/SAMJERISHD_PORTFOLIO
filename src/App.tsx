@@ -35,12 +35,24 @@ function App() {
   };
 
   useEffect(() => {
+    const lenis = (window as unknown as { __lenis?: Lenis }).__lenis;
     if (preview || isRevealed) {
+      document.documentElement.classList.remove("preload-active");
       document.body.classList.remove("preload-active");
+      if (isRevealed && !preview) {
+        window.scrollTo(0, 0);
+        lenis?.scrollTo(0, { immediate: true });
+        lenis?.start();
+      }
     } else {
+      window.scrollTo(0, 0);
+      document.documentElement.classList.add("preload-active");
       document.body.classList.add("preload-active");
+      lenis?.scrollTo(0, { immediate: true });
+      lenis?.stop();
     }
     return () => {
+      document.documentElement.classList.remove("preload-active");
       document.body.classList.remove("preload-active");
     };
   }, [isRevealed, preview]);
@@ -63,6 +75,9 @@ function App() {
     });
 
     (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
+    if (document.documentElement.classList.contains("preload-active")) {
+      lenis.stop();
+    }
 
     let rafId: number;
     function raf(time: number) {

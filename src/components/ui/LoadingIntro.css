@@ -10,6 +10,8 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
   transition: background-color 0.4s ease;
 }
 

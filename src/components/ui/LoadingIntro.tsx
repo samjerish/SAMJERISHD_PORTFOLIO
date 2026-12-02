@@ -54,7 +54,10 @@ export const LoadingIntro: React.FC<LoadingIntroProps> = ({
   const marqueeText = "SAM JERISH D. ".repeat(8);
 
   return (
-    <div className={`intro-container phase-${phase} is-initial-load`}>
+    <div
+      className={`intro-container phase-${phase} is-initial-load`}
+      data-lenis-prevent
+    >
       {/* Welcome Preloader Stage (Featuring transparent cutout of Sam Jerish at laptop) */}
       <div className={`welcome-stage ${isExiting ? "is-exiting" : ""}`}>
         <div className="welcome-glow-ambient" aria-hidden="true" />

@@ -77,21 +77,21 @@ export const BeyondTheLensSection: React.FC = () => {
       aria-label="Beyond the Frame Photography Showcase"
     >
       <ScrollExpand
-        src={`${basePath}media/media-5.jpg`}
-        alt="Golden sunset - Beyond the Frame cover"
+        src={`${basePath}media/media-4.png`}
+        alt="Green leaves and butterfly - Beyond the Frame cover"
         title="Beyond the Frame"
-        scrollHint={isMobile ? "" : "Scroll to expand"}
-        startWidth={isMobile ? 100 : 46}
-        startHeight={isMobile ? 100 : 62}
-        startRadius={isMobile ? 0 : 24}
+        scrollHint="Scroll to expand"
+        startWidth={isMobile ? 84 : 46}
+        startHeight={isMobile ? 48 : 62}
+        startRadius={isMobile ? 20 : 24}
         endRadius={0}
-        mediaZoom={1}
-        scrollDistance={isMobile ? 0.4 : 0.95}
-        holdDistance={isMobile ? 0 : 0.25}
+        mediaZoom={1.32}
+        scrollDistance={isMobile ? 0.78 : 0.95}
+        holdDistance={isMobile ? 0.18 : 0.25}
         smoothing={0.08}
         overlayScrim={0.74}
         useWindowScroll
-        enabled={!isMobile}
+        enabled
       >
         <div className="beyond-frame-stage-content">
           <h2 className="beyond-frame-heading">Beyond the Frame</h2>

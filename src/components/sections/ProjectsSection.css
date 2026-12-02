@@ -441,8 +441,8 @@ body.light-mode .projects-action-btn.primary:hover {
     border-radius: 16px;
   }
 
-  .projects-laptop-frame {
-    max-width: clamp(280px, 86vw, 420px);
+  .projects-laptop-col {
+    display: none;
   }
 }
 

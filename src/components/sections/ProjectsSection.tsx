@@ -264,18 +264,20 @@ export const ProjectsSection: React.FC<{
               )}
             </div>
 
-            {/* Right Column: Large Desk & Laptop Portrait */}
-            <div className="projects-laptop-col">
-              <div className="projects-laptop-frame">
-                <img
-                  src={samDeskLaptop}
-                  alt="Sam Jerish D working at desk with laptop"
-                  className="projects-laptop-photo"
-                  loading="lazy"
-                  draggable={false}
-                />
+            {/* Right Column: Large Desk & Laptop Portrait (desktop/tablet only) */}
+            {!isMobile && (
+              <div className="projects-laptop-col">
+                <div className="projects-laptop-frame">
+                  <img
+                    src={samDeskLaptop}
+                    alt="Sam Jerish D working at desk with laptop"
+                    className="projects-laptop-photo"
+                    loading="lazy"
+                    draggable={false}
+                  />
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       </GenieScrollSection>

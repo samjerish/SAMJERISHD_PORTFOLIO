@@ -10,7 +10,7 @@
 }
 
 .beyond-frame-section .scroll-expand__media {
-  object-fit: contain;
+  object-fit: cover;
   object-position: center center;
 }
 

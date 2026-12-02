@@ -432,14 +432,16 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
               )}
             </div>
 
-            <div className="pm-block">
-              <span className="pm-kicker">01 // PROBLEM STATEMENT</span>
-              <p className="pm-text">{problemText}</p>
-            </div>
+            <div className="pm-two-col">
+              <div className="pm-block">
+                <span className="pm-kicker">01 // PROBLEM STATEMENT</span>
+                <p className="pm-text">{problemText}</p>
+              </div>
 
-            <div className="pm-block">
-              <span className="pm-kicker">02 // SOLUTION</span>
-              <p className="pm-text">{solutionText}</p>
+              <div className="pm-block">
+                <span className="pm-kicker">02 // SOLUTION</span>
+                <p className="pm-text">{solutionText}</p>
+              </div>
             </div>
 
             <div className="pm-block">
