@@ -41,11 +41,11 @@ export const LoadingIntro: React.FC<LoadingIntroProps> = ({
     const exitTimer = window.setTimeout(() => {
       onReveal?.();
       setPhase("exit");
-    }, 1150);
+    }, 1250);
 
     const completeTimer = window.setTimeout(() => {
       onComplete();
-    }, 3000);
+    }, 4200);
 
     timersRef.current.push(exitTimer, completeTimer);
   }, [isExiting, onReveal, onComplete]);
@@ -60,6 +60,23 @@ export const LoadingIntro: React.FC<LoadingIntroProps> = ({
     >
       {/* Welcome Preloader Stage (Featuring transparent cutout of Sam Jerish at laptop) */}
       <div className={`welcome-stage ${isExiting ? "is-exiting" : ""}`}>
+        {/* Full-Screen Carved Obsidian Engraving: SAM JERISH D */}
+        <div className="welcome-engraved-bg" aria-hidden="true">
+          <div className="welcome-engraved-name">
+            <span className="engrave-sam" data-text="SAM">
+              <span className="engrave-face">SAM</span>
+            </span>
+            <span className="engrave-jerish-group">
+              <span className="engrave-jerish" data-text="JERISH">
+                <span className="engrave-face">JERISH</span>
+              </span>{" "}
+              <span className="engrave-d" data-text="D">
+                <span className="engrave-face">D</span>
+              </span>
+            </span>
+          </div>
+        </div>
+
         <div className="welcome-glow-ambient" aria-hidden="true" />
         <div className="welcome-card-content">
           {/* Animated Illustration with completely transparent background */}
@@ -74,7 +91,7 @@ export const LoadingIntro: React.FC<LoadingIntroProps> = ({
           </div>
 
           {/* Name & Role in Website Font Theme */}
-          <h1 className="welcome-name">Sam Jerish D</h1>
+          <h1 className="welcome-name">SAM JERISH D</h1>
           <p className="welcome-role">Developer to solve real world problems</p>
 
           {/* Welcome Call-To-Action Pill Button */}
