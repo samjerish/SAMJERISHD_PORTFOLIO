@@ -1,6 +1,15 @@
 import React, { useEffect } from "react";
 import "./ResumePage.css";
-import { ArrowLeft, Download } from "lucide-react";
+import {
+  ArrowLeft,
+  Binary,
+  BrainCircuit,
+  Download,
+  Eye,
+  Layers3,
+  MessageSquareCode,
+} from "lucide-react";
+import { SiC, SiClaude, SiDavinciresolve } from "react-icons/si";
 import { Footer } from "../layout/Footer";
 import { TechText } from "../ui/TechText";
 import dtsLogo from "../../assets/companies/dts-logo.png";
@@ -12,6 +21,69 @@ interface ResumePageProps {
   ) => void;
 }
 
+interface TechSkillItem {
+  name: string;
+  url?: string;
+  renderIcon?: () => React.ReactNode;
+}
+
+const CORE_EXPERTISE = [
+  {
+    name: "Computer Vision",
+    tag: "Image Processing & Visual AI",
+    icon: Eye,
+  },
+  {
+    name: "Machine Learning",
+    tag: "Supervised & Unsupervised Models",
+    icon: BrainCircuit,
+  },
+  {
+    name: "Deep Learning",
+    tag: "Neural Architectures & Training",
+    icon: Layers3,
+  },
+  {
+    name: "Natural Language Processing",
+    tag: "Text Understanding & LLM Workflows",
+    icon: MessageSquareCode,
+  },
+  {
+    name: "Data Structures & Algorithms",
+    tag: "Problem Solving & Optimization",
+    icon: Binary,
+  },
+];
+
+const CanvaBadgeIcon: React.FC = () => (
+  <svg
+    viewBox="0 0 32 32"
+    className="resume-skill-logo"
+    aria-hidden="true"
+  >
+    <defs>
+      <linearGradient id="canvaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stopColor="#00C4CC" />
+        <stop offset="55%" stopColor="#2D6BFF" />
+        <stop offset="100%" stopColor="#7D2AE8" />
+      </linearGradient>
+    </defs>
+    <circle cx="16" cy="16" r="15" fill="url(#canvaGrad)" />
+    <text
+      x="16"
+      y="20.2"
+      textAnchor="middle"
+      fill="#ffffff"
+      fontSize="11"
+      fontWeight="700"
+      fontFamily="Georgia, 'Times New Roman', serif"
+      fontStyle="italic"
+    >
+      Canva
+    </text>
+  </svg>
+);
+
 export const ResumePage: React.FC<ResumePageProps> = ({ onNavigate }) => {
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -21,7 +93,7 @@ export const ResumePage: React.FC<ResumePageProps> = ({ onNavigate }) => {
     return () => clearTimeout(timer);
   }, []);
 
-  const techSkills = [
+  const techSkills: TechSkillItem[] = [
     {
       name: "Python",
       url: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg",
@@ -29,6 +101,16 @@ export const ResumePage: React.FC<ResumePageProps> = ({ onNavigate }) => {
     {
       name: "Java",
       url: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/java/java-original.svg",
+    },
+    {
+      name: "C Programming",
+      renderIcon: () => (
+        <SiC
+          className="resume-skill-logo"
+          style={{ color: "#5C8DBC" }}
+          aria-hidden="true"
+        />
+      ),
     },
     {
       name: "HTML",
@@ -49,6 +131,30 @@ export const ResumePage: React.FC<ResumePageProps> = ({ onNavigate }) => {
     {
       name: "SQL",
       url: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mysql/mysql-original.svg",
+    },
+    {
+      name: "Claude",
+      renderIcon: () => (
+        <SiClaude
+          className="resume-skill-logo"
+          style={{ color: "#D97757" }}
+          aria-hidden="true"
+        />
+      ),
+    },
+    {
+      name: "DaVinci Resolve",
+      renderIcon: () => (
+        <SiDavinciresolve
+          className="resume-skill-logo"
+          style={{ color: "#FF6B6B" }}
+          aria-hidden="true"
+        />
+      ),
+    },
+    {
+      name: "Canva",
+      renderIcon: () => <CanvaBadgeIcon />,
     },
     {
       name: "Adobe Premiere Pro",
@@ -247,17 +353,44 @@ export const ResumePage: React.FC<ResumePageProps> = ({ onNavigate }) => {
         <section className="resume-doc-section">
           <h3 className="section-heading">TECHNICAL SKILLS</h3>
           <div className="resume-skills-logo-grid">
-            {techSkills.map((skill, index) => (
-              <div key={index} className="resume-skill-logo-item">
-                <img
-                  src={skill.url}
-                  alt={skill.name}
-                  title={skill.name}
-                  className="resume-skill-logo"
-                />
+            {techSkills.map((skill) => (
+              <div key={skill.name} className="resume-skill-logo-item">
+                {skill.renderIcon ? (
+                  skill.renderIcon()
+                ) : (
+                  <img
+                    src={skill.url}
+                    alt={skill.name}
+                    title={skill.name}
+                    className="resume-skill-logo"
+                    loading="eager"
+                    decoding="async"
+                  />
+                )}
                 <span className="resume-skill-name">{skill.name}</span>
               </div>
             ))}
+          </div>
+        </section>
+
+        {/* EXPERTISE */}
+        <section className="resume-doc-section">
+          <h3 className="section-heading">EXPERTISE</h3>
+          <div className="resume-expertise-grid">
+            {CORE_EXPERTISE.map((area) => {
+              const Icon = area.icon;
+              return (
+                <div key={area.name} className="resume-expertise-card">
+                  <div className="resume-expertise-icon-wrap" aria-hidden="true">
+                    <Icon size={20} strokeWidth={1.9} />
+                  </div>
+                  <div className="resume-expertise-copy">
+                    <h4 className="resume-expertise-title">{area.name}</h4>
+                    <span className="resume-expertise-tag">{area.tag}</span>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </section>
       </div>

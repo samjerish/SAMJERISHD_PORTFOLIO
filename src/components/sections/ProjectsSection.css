@@ -79,6 +79,20 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
+.netflix-card-glare.glare-hover {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: none;
+  border-radius: inherit;
+}
+
+.netflix-card-glare .glare-hover__glare {
+  z-index: 4;
+}
+
 .netflix-card-surface {
   position: absolute;
   inset: 0;
@@ -181,7 +195,7 @@
   width: 100%;
   display: flex;
   justify-content: center;
-  margin-top: clamp(1.75rem, 4vh, 3.75rem);
+  margin-top: clamp(3rem, 6vh, 4.5rem);
   margin-bottom: 0;
 }
 
@@ -312,7 +326,7 @@ body.light-mode .projects-explore-btn-arrow {
   }
 
   .projects-explore-cta-wrap {
-    margin-top: 1.5rem;
+    margin-top: 2.5rem;
     margin-bottom: 0;
   }
 

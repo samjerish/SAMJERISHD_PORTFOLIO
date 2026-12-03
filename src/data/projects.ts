@@ -77,7 +77,7 @@ export const projects: Project[] = [
     },
     link: "https://www.dynamichosur.com",
     githubUrl: "",
-    image: `${import.meta.env.BASE_URL}PROJECTS%20ASSESTS/dynamic_tooling_hosur.png`,
+    image: `${import.meta.env.BASE_URL}PROJECTS%20ASSESTS/dynamic_tooling_hosur.jpg`,
     tag: "Official Website",
     date: "2026",
   },

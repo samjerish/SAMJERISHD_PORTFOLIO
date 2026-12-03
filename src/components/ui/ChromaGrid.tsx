@@ -282,14 +282,16 @@ export const ChromaGrid: React.FC<ChromaGridProps> = ({
                   className="chroma-mono"
                   src={item.image}
                   alt={item.alt ?? item.title ?? ""}
-                  loading="lazy"
+                  loading="eager"
+                  decoding="async"
                 />
                 <img
                   className="chroma-color"
                   src={item.image}
                   alt=""
                   aria-hidden="true"
-                  loading="lazy"
+                  loading="eager"
+                  decoding="async"
                 />
                 <span className="chroma-media-rim" aria-hidden="true" />
               </div>

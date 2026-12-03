@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import "./ProjectsSection.css";
 import { projects, type Project } from "../../data/projects";
 import { ScrollStack, ScrollStackItem } from "../ui/ScrollStack";
+import { GlareHover } from "../ui/GlareHover";
 import { ProjectModal } from "../ui/ProjectModal";
 import { ArrowUpRight, Play } from "lucide-react";
 
@@ -55,53 +56,72 @@ export const ProjectsSection: React.FC<{
           itemScale={0.045}
           baseScale={0.85}
           dimAmount={0.24}
-          holdDistance={isMobile ? 20 : 28}
+          holdDistance={0}
           className="projects-scroll-stack"
         >
-          {featuredProjects.map((project, idx) => (
+          {featuredProjects.map((project) => (
             <ScrollStackItem
               key={project.id}
               itemClassName="netflix-project-card"
             >
-              <div
-                className="netflix-card-surface"
-                onClick={(e) =>
-                  setModalState({
-                    project,
-                    originElement: e.currentTarget,
-                  })
-                }
-                data-cursor-text="VIEW"
+              <GlareHover
+                width="100%"
+                height="100%"
+                borderRadius="inherit"
+                borderColor="transparent"
+                mode="hover"
+                variant="streak"
+                glareColor="#ffffff"
+                glareOpacity={0.42}
+                glareSize={30}
+                softness={0.6}
+                glareAngle={-45}
+                blendMode="screen"
+                rimGlint={true}
+                transitionDuration={650}
+                className="netflix-card-glare"
               >
-                <img
-                  src={project.image}
-                  alt={project.brandName || project.name}
-                  className="netflix-card-image"
-                  loading={idx === 0 ? "eager" : "lazy"}
-                  draggable={false}
-                />
-                <div className="netflix-card-scrim" aria-hidden="true" />
-                <div className="netflix-card-left-overlay">
-                  <h2 className="netflix-card-title">
-                    {project.brandName || project.name}
-                  </h2>
-                  <button
-                    type="button"
-                    className="netflix-view-project-btn"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setModalState({
-                        project,
-                        originElement: e.currentTarget,
-                      });
-                    }}
-                    data-cursor-text="VIEW"
-                  >
-                    <Play size={14} fill="currentColor" aria-hidden="true" />
-                    <span>View Project</span>
-                  </button>
+                <div
+                  className="netflix-card-surface"
+                  onClick={(e) =>
+                    setModalState({
+                      project,
+                      originElement: e.currentTarget,
+                    })
+                  }
+                  data-cursor-text="VIEW"
+                >
+                  <img
+                    src={project.image}
+                    alt={project.brandName || project.name}
+                    className="netflix-card-image"
+                    loading="eager"
+                    decoding="async"
+                    draggable={false}
+                  />
+                  <div className="netflix-card-scrim" aria-hidden="true" />
+                  <div className="netflix-card-left-overlay">
+                    <h2 className="netflix-card-title">
+                      {project.brandName || project.name}
+                    </h2>
+                    <button
+                      type="button"
+                      className="netflix-view-project-btn"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setModalState({
+                          project,
+                          originElement: e.currentTarget,
+                        });
+                      }}
+                      data-cursor-text="VIEW"
+                    >
+                      <Play size={14} fill="currentColor" aria-hidden="true" />
+                      <span>View Project</span>
+                    </button>
+                  </div>
                 </div>
-              </div>
+              </GlareHover>
             </ScrollStackItem>
           ))}
         </ScrollStack>

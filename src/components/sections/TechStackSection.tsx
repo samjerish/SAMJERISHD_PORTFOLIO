@@ -112,7 +112,8 @@ export const TechStackSection: React.FC<{
                   src={tech.url}
                   alt={tech.name}
                   className="tech-logo-img"
-                  loading="lazy"
+                  loading="eager"
+                  decoding="async"
                 />
                 <span className="tech-logo-name">{tech.name}</span>
               </div>

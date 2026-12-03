@@ -906,8 +906,10 @@ export const FlexCarousel: React.FC<FlexCarouselProps> = ({
       layout = m;
 
       if (!introState.running && !introState.done) {
-        const allSettled = slots.every((slot) => slot.loaded || slot.failed);
-        if (allSettled || now - introState.readyAt > 3500) {
+        const initialSettled = slots
+          .slice(0, Math.min(5, slots.length))
+          .every((slot) => slot.loaded || slot.failed);
+        if (initialSettled || now - introState.readyAt > 500) {
           goal = snapPoint(m, goal);
           pos = goal;
           beginIntro(s, m);

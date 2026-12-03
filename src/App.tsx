@@ -98,6 +98,47 @@ function App() {
     };
   }, [preview]);
 
+  // Warm browser image cache immediately for mobile so photos appear without delay while scrolling
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const base = import.meta.env.BASE_URL;
+    const warmUrls = [
+      `${base}sam_laptop.png`,
+      `${base}PROJECTS%20ASSESTS/dynamic_tooling_hosur.jpg`,
+      `${base}PROJECTS%20ASSESTS/community_maintance.png`,
+      `${base}PROJECTS%20ASSESTS/focusflow.jpg`,
+      `${base}PROJECTS%20ASSESTS/ecotracker.png`,
+      `${base}PROJECTS%20ASSESTS/ir%20project.png`,
+      `${base}media-opt/media-4.jpg`,
+      `${base}media-opt/media-1.jpg`,
+      `${base}media-opt/media-2.jpg`,
+      `${base}media-opt/media-3.jpg`,
+      `${base}media-opt/media-5.jpg`,
+      `${base}media-opt/6.jpg`,
+      `${base}media-opt/7.jpg`,
+      `${base}media-opt/8.jpg`,
+      `${base}media-opt/9.jpg`,
+      `${base}media-opt/10.jpg`,
+      `${base}media-opt/11.jpg`,
+      `${base}media-opt/12.jpg`,
+    ];
+
+    const preloaded: HTMLImageElement[] = [];
+    const timer = window.setTimeout(() => {
+      for (const url of warmUrls) {
+        const img = new Image();
+        img.decoding = "async";
+        img.src = url;
+        preloaded.push(img);
+      }
+    }, 120);
+
+    return () => {
+      window.clearTimeout(timer);
+      preloaded.length = 0;
+    };
+  }, []);
+
   const handleIntroReveal = useCallback(() => {
     setIsRevealed(true);
   }, []);

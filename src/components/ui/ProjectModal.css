@@ -16,17 +16,27 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: clamp(0.75rem, 2.2vw, 1.75rem);
+  padding: clamp(3.4rem, 7.5vh, 5.2rem) clamp(0.75rem, 2.2vw, 1.75rem) clamp(1rem, 2.5vh, 1.75rem);
   box-sizing: border-box;
   overflow: hidden;
   overscroll-behavior: none;
 }
 
+.pm-laser-flow {
+  position: fixed !important;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  z-index: 1;
+  pointer-events: none;
+}
+
 .pm-window {
   position: relative;
+  z-index: 2;
   width: min(1240px, 95vw);
   height: auto;
-  max-height: 92dvh;
+  max-height: min(84dvh, calc(100dvh - 5.25rem));
   background: radial-gradient(ellipse at 50% -10%, #1c1d22 0%, #0d0e11 52%, #070709 100%);
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-top: 1px solid rgba(255, 255, 255, 0.24);
@@ -151,8 +161,13 @@
   grid-template-columns: minmax(320px, 0.88fr) 1.22fr;
   gap: clamp(1rem, 2vw, 1.85rem);
   padding: clamp(1rem, 1.8vw, 1.55rem);
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
   overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.26) transparent;
   box-sizing: border-box;
   align-items: start;
 }
@@ -161,9 +176,17 @@
   width: 6px;
 }
 
+.pm-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
 .pm-body::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.24);
   border-radius: 9999px;
+}
+
+.pm-body::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.4);
 }
 
 .pm-media-col,
@@ -404,8 +427,8 @@
 /* Responsive */
 @media (max-width: 900px) {
   .pm-window {
-    height: min(810px, 88dvh);
-    max-height: 88dvh;
+    height: auto;
+    max-height: min(84dvh, calc(100dvh - 5rem));
   }
 
   .pm-body {
@@ -431,15 +454,16 @@
 
 @media (max-width: 768px) {
   .pm-overlay {
-    padding: 0;
+    padding: clamp(2.6rem, 6.5vh, 3.6rem) 0.55rem 0.75rem 0.55rem;
+    align-items: flex-end;
   }
 
   .pm-window {
-    width: 100vw;
-    height: 100dvh;
-    max-height: 100dvh;
-    border-radius: 0;
-    border: none;
+    width: 100%;
+    height: auto;
+    max-height: calc(100dvh - 4rem);
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
   }
 
   .pm-topbar {

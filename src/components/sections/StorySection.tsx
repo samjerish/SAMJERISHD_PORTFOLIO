@@ -262,7 +262,8 @@ export const StorySection: React.FC<{
                         src={currentPhoto}
                         alt="Sam Jerish D building software today"
                         className="story-flip-img"
-                        loading="lazy"
+                        loading="eager"
+                        decoding="async"
                         draggable={false}
                       />
                       <div className="story-flip-glass-overlay" aria-hidden="true" />

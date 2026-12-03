@@ -10,14 +10,15 @@
   width: 100%;
   background-color: transparent;
   color: #ffffff;
-  padding: clamp(4rem, 7vh, 6rem) 0 clamp(2rem, 4vh, 3rem) 0;
+  padding: clamp(4rem, 7vh, 6rem) 0 clamp(6rem, 11vh, 7.5rem) 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
   min-height: clamp(460px, 60vh, 620px);
   box-sizing: border-box;
-  overflow: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
   font-family: var(--font-primary, "Inter", sans-serif);
 }
 
@@ -331,6 +332,11 @@ body.light-mode .contact-corner-halftone {
    BOTTOM WATERMARK (Single-Line Architectural Note)
    =================================================== */
 
+.contact-back-to-top {
+  margin-top: clamp(2rem, 4vh, 3rem);
+  padding: 0.75rem 1rem 0 1rem;
+}
+
 .contact-bottom-watermark {
   position: relative;
   z-index: 3;
@@ -346,7 +352,7 @@ body.light-mode .contact-corner-halftone {
   letter-spacing: 0.08em;
   color: rgba(255, 255, 255, 0.45);
   text-transform: uppercase;
-  padding: clamp(3rem, 6vh, 4.5rem) 1.5rem 0 1.5rem;
+  padding: 1.4rem 1.5rem 0 1.5rem;
   box-sizing: border-box;
   width: 100%;
   user-select: none;
@@ -391,7 +397,7 @@ body.light-mode .contact-corner-halftone {
 
 @media (max-width: 640px) {
   .dark-contact-section {
-    padding: 3rem 0 2rem 0;
+    padding: 3rem 0 clamp(5.5rem, 11vh, 6.5rem) 0;
     min-height: auto;
   }
 

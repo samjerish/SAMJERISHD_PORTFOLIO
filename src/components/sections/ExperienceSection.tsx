@@ -89,10 +89,14 @@ export const ExperienceSection: React.FC<{
   const isInViewRef = useRef(false);
   const isDraggingRef = useRef(false);
   const hasDraggedRef = useRef(false);
+  const activePointerIdRef = useRef<number | null>(null);
   const dragStartRef = useRef<{ startX: number; startY: number }>({ startX: 0, startY: 0 });
+  const lastSampleRef = useRef<{ x: number; y: number; time: number }>({ x: 0, y: 0, time: 0 });
+  const dragVelRef = useRef<{ vx: number; vy: number }>({ vx: 0, vy: 0 });
   const userOffsetRef = useRef({ x: 0, y: 0, rotate: 0 });
   const userVelRef = useRef({ vx: 0, vy: 0, vRotate: 0 });
   const animFrameRef = useRef<number | null>(null);
+  const animateFnRef = useRef<(() => void) | null>(null);
 
   // Timeline Scroll Tracking Refs
   const timelineWrapperRef = useRef<HTMLDivElement>(null);
@@ -189,6 +193,8 @@ export const ExperienceSection: React.FC<{
 
       animFrameRef.current = requestAnimationFrame(animate);
     };
+
+    animateFnRef.current = animate;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -361,57 +367,149 @@ export const ExperienceSection: React.FC<{
     }
   };
 
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    isDraggingRef.current = true;
-    hasDraggedRef.current = false;
-    setIsDragging(true);
-    dragStartRef.current = {
-      startX: e.clientX - posRef.current.x,
-      startY: e.clientY - posRef.current.y,
-    };
-  };
+  const updateDragPosition = (clientX: number, clientY: number) => {
+    const rawX = clientX - dragStartRef.current.startX;
+    const rawY = clientY - dragStartRef.current.startY;
+    const maxX = typeof window !== "undefined" && window.innerWidth <= 768 ? 110 : 180;
+    const targetX = Math.max(-maxX, Math.min(maxX, rawX));
+    const targetY = Math.max(-75, Math.min(140, rawY));
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDraggingRef.current) return;
-    e.preventDefault();
-
-    const targetX = e.clientX - dragStartRef.current.startX;
-    const targetY = e.clientY - dragStartRef.current.startY;
-    if (Math.hypot(targetX - posRef.current.x, targetY - posRef.current.y) > 3) {
+    if (Math.hypot(targetX - posRef.current.x, targetY - posRef.current.y) > 4) {
       hasDraggedRef.current = true;
     }
 
-    const t = performance.now() * 0.001;
+    const now = performance.now();
+    const dt = Math.max(8, now - lastSampleRef.current.time);
+    if (dt < 120) {
+      const instVx = ((targetX - lastSampleRef.current.x) / dt) * 16;
+      const instVy = ((targetY - lastSampleRef.current.y) / dt) * 16;
+      dragVelRef.current = {
+        vx: dragVelRef.current.vx * 0.45 + instVx * 0.55,
+        vy: dragVelRef.current.vy * 0.45 + instVy * 0.55,
+      };
+    }
+    lastSampleRef.current = { x: targetX, y: targetY, time: now };
+
+    const t = now * 0.001;
     const ambientX = Math.sin(t * 1.3) * 14 + Math.sin(t * 0.65) * 4;
     const ambientY = Math.abs(ambientX) * 0.08;
     const ambientRotate = Math.sin(t * 1.3 - 0.25) * 3.0 + Math.sin(t * 0.65) * 0.8;
 
-    const targetRotate = Math.max(-20, Math.min(20, targetX * 0.08));
+    const targetRotate = Math.max(-22, Math.min(22, targetX * 0.1));
 
     userOffsetRef.current = {
       x: targetX - ambientX,
       y: targetY - ambientY,
       rotate: targetRotate - ambientRotate,
     };
+
+    if (animFrameRef.current === null && animateFnRef.current) {
+      animFrameRef.current = requestAnimationFrame(animateFnRef.current);
+    }
+  };
+
+  const endBadgeDrag = () => {
+    if (!isDraggingRef.current) return;
+    isDraggingRef.current = false;
+    activePointerIdRef.current = null;
+    setIsDragging(false);
+
+    userVelRef.current = {
+      vx: Math.max(-18, Math.min(18, dragVelRef.current.vx * 0.65)),
+      vy: Math.max(-18, Math.min(18, dragVelRef.current.vy * 0.65)),
+      vRotate: Math.max(-3.5, Math.min(3.5, dragVelRef.current.vx * 0.08)),
+    };
+    dragVelRef.current = { vx: 0, vy: 0 };
+  };
+
+  useEffect(() => {
+    const el = badgeUnitRef.current;
+    if (!el) return;
+
+    const handleNativeTouchStart = (e: TouchEvent) => {
+      e.stopPropagation();
+    };
+
+    const handleNativeTouchMove = (e: TouchEvent) => {
+      if (isDraggingRef.current && e.cancelable) {
+        e.preventDefault();
+      }
+      e.stopPropagation();
+    };
+
+    const handleWindowPointerMove = (e: PointerEvent) => {
+      if (!isDraggingRef.current) return;
+      if (activePointerIdRef.current !== null && e.pointerId !== activePointerIdRef.current) {
+        return;
+      }
+      updateDragPosition(e.clientX, e.clientY);
+    };
+
+    const handleWindowPointerUp = (e: PointerEvent) => {
+      if (!isDraggingRef.current) return;
+      if (activePointerIdRef.current !== null && e.pointerId !== activePointerIdRef.current) {
+        return;
+      }
+      endBadgeDrag();
+    };
+
+    el.addEventListener("touchstart", handleNativeTouchStart, { passive: true });
+    el.addEventListener("touchmove", handleNativeTouchMove, { passive: false });
+    window.addEventListener("pointermove", handleWindowPointerMove, { passive: true });
+    window.addEventListener("pointerup", handleWindowPointerUp, { passive: true });
+    window.addEventListener("pointercancel", handleWindowPointerUp, { passive: true });
+
+    return () => {
+      el.removeEventListener("touchstart", handleNativeTouchStart);
+      el.removeEventListener("touchmove", handleNativeTouchMove);
+      window.removeEventListener("pointermove", handleWindowPointerMove);
+      window.removeEventListener("pointerup", handleWindowPointerUp);
+      window.removeEventListener("pointercancel", handleWindowPointerUp);
+    };
+  }, []);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    e.stopPropagation();
+    if (e.pointerType === "mouse") {
+      e.preventDefault();
+    }
+    try {
+      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    } catch {
+      // ignore if capture is unsupported on some mobile browsers
+    }
+    activePointerIdRef.current = e.pointerId;
+    isDraggingRef.current = true;
+    hasDraggedRef.current = false;
+    setIsDragging(true);
+    dragVelRef.current = { vx: 0, vy: 0 };
+    lastSampleRef.current = {
+      x: posRef.current.x,
+      y: posRef.current.y,
+      time: performance.now(),
+    };
+    dragStartRef.current = {
+      startX: e.clientX - posRef.current.x,
+      startY: e.clientY - posRef.current.y,
+    };
+    if (animFrameRef.current === null && animateFnRef.current) {
+      animFrameRef.current = requestAnimationFrame(animateFnRef.current);
+    }
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDraggingRef.current) return;
     try {
-      (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
+      if ((e.currentTarget as HTMLElement).hasPointerCapture?.(e.pointerId)) {
+        (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
+      }
     } catch {
       // ignore
     }
-    isDraggingRef.current = false;
-    setIsDragging(false);
+    endBadgeDrag();
   };
 
   const handleBadgeClick = () => {
-    if (typeof window !== "undefined" && window.innerWidth <= 768) {
-      return;
-    }
     if (hasDraggedRef.current) {
       return;
     }
@@ -498,7 +596,8 @@ export const ExperienceSection: React.FC<{
                                 src={exp.logo}
                                 alt={`${exp.company} Logo`}
                                 className="timeline-logo-img"
-                                loading="lazy"
+                                loading="eager"
+                                decoding="async"
                               />
                             </div>
                           )}
@@ -605,11 +704,11 @@ export const ExperienceSection: React.FC<{
                 ref={badgeUnitRef}
                 className={`id-badge-unit ${isDragging ? "is-dragging" : ""}`}
                 onPointerDown={handlePointerDown}
-                onPointerMove={handlePointerMove}
                 onPointerUp={handlePointerUp}
                 onPointerCancel={handlePointerUp}
                 onClick={handleBadgeClick}
                 data-cursor-text="DRAG"
+                data-lenis-prevent
               >
                 {/* Silver Metal Clip Clasp */}
                 <div className="badge-metal-clasp">
@@ -641,6 +740,8 @@ export const ExperienceSection: React.FC<{
                             src={photo}
                             alt="Sam Jerish"
                             className={`id-card-full-img ${positionClass}`}
+                            loading="eager"
+                            decoding="async"
                             draggable={false}
                             onContextMenu={(e) => e.preventDefault()}
                           />

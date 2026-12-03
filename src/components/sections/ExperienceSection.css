@@ -119,8 +119,17 @@
   will-change: transform;
 }
 
+.id-badge-unit * {
+  pointer-events: none;
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
 .id-badge-unit.is-dragging {
   cursor: grabbing;
+  touch-action: none;
   z-index: 100000 !important;
   filter: drop-shadow(0 35px 80px rgba(0, 0, 0, 0.95)) drop-shadow(0 10px 25px rgba(0, 0, 0, 0.8));
 }

@@ -5,6 +5,7 @@ import { FiGithub, FiInstagram, FiLinkedin } from "react-icons/fi";
 import githubBannerImg from "../../assets/github_banner.png";
 import { Hyperspeed } from "../ui/Hyperspeed";
 import { HalftoneReveal } from "../ui/HalftoneReveal";
+import { BackToTopSling } from "../ui/BackToTopSling";
 
 interface ContactSectionProps {
   onNavigate?: (
@@ -170,7 +171,8 @@ export const ContactSection: React.FC<ContactSectionProps> = () => {
                   src={githubBannerImg}
                   alt="Sam Jerish D"
                   className="contact-corner-photo"
-                  loading="lazy"
+                  loading="eager"
+                  decoding="async"
                   draggable={false}
                 />
               ) : (
@@ -191,6 +193,9 @@ export const ContactSection: React.FC<ContactSectionProps> = () => {
           </div>
         </div>
       </div>
+
+      {/* Move to Top Sling Control */}
+      <BackToTopSling className="contact-back-to-top" />
 
       {/* Bottom Watermark in one line */}
       <div className="contact-bottom-watermark">

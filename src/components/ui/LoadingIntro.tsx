@@ -52,12 +52,25 @@ export const LoadingIntro: React.FC<LoadingIntroProps> = ({
   }, [isExiting, onReveal, onComplete]);
 
   const handleSlideConfirm = useCallback(() => {
+    if (isExiting) return Promise.resolve();
+    return new Promise<void>((resolve) => {
+      const confirmTimer = window.setTimeout(() => {
+        resolve();
+      }, 320);
+      timersRef.current.push(confirmTimer);
+    });
+  }, [isExiting]);
+
+  const handleSlideDone = useCallback(() => {
     if (isExiting) return;
     const delayTimer = window.setTimeout(() => {
       handleEnter();
-    }, 260);
+    }, 360);
     timersRef.current.push(delayTimer);
   }, [isExiting, handleEnter]);
+
+  const sliderWidth =
+    typeof window !== "undefined" && window.innerWidth <= 360 ? 248 : 280;
 
   // Repeat text for marquee ribbons transition
   const marqueeText = "SAM JERISH D. ".repeat(8);
@@ -90,16 +103,21 @@ export const LoadingIntro: React.FC<LoadingIntroProps> = ({
           <div className="welcome-enter-wrapper" data-cursor="true">
             <SlideCommit
               className="welcome-slide-commit"
-              label="Slide to open"
+              label="Slide to welcome"
               doneLabel="Welcome"
-              width={280}
+              trackColor="#262626"
+              handleColor="#f5f5f5"
+              successColor="#22c55e"
+              dangerColor="#e5484d"
+              width={sliderWidth}
               height={56}
               radius={28}
+              speed={50}
+              returnBounce={0.38}
+              landingDip={0.026}
               holdMs={0}
-              trackColor="#1c1c21"
-              handleColor="#ffffff"
-              successColor="#ffffff"
               onConfirm={handleSlideConfirm}
+              onDone={handleSlideDone}
             />
           </div>
         </div>

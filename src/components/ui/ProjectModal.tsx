@@ -4,6 +4,7 @@ import "./ProjectModal.css";
 import type { Project } from "../../data/projects";
 import { ArrowUpRight } from "lucide-react";
 import { FiGithub, FiLock, FiX } from "react-icons/fi";
+import { LaserFlow } from "./LaserFlow";
 
 interface ProjectModalProps {
   project: Project | null;
@@ -314,6 +315,32 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
       }}
       role="presentation"
     >
+      <LaserFlow
+        key={project.id}
+        className="pm-laser-flow"
+        surfaceRef={windowRef}
+        beamPosition={0.58}
+        color="#3847ff"
+        intensity={1.8}
+        beamWidth={1.5}
+        flare={1.5}
+        spread={1.5}
+        spill={1}
+        fog={0.2}
+        dust={1.6}
+        streaks={1.5}
+        dots={1}
+        pulse={1.5}
+        speed={1.5}
+        seed={3}
+        revealImage={project.image}
+        revealRadius={220}
+        revealOpacity={0.55}
+        intro
+        theme="dark"
+        paused={isClosing}
+      />
+
       <div
         ref={windowRef}
         className="pm-window"

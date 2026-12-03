@@ -221,7 +221,8 @@ export const ProjectsPage: React.FC<{
                 <img
                   src={communityProject.image}
                   alt={communityProject.brandName || communityProject.name}
-                  loading="lazy"
+                  loading="eager"
+                  decoding="async"
                   draggable={false}
                 />
                 <span className="project-spotlight-year">

@@ -14,7 +14,7 @@ main {
   flex-direction: column;
   align-items: center;
   width: 100%;
-  gap: clamp(3.5rem, 6.5vh, 5.5rem);
+  gap: clamp(3rem, 6vh, 4.5rem);
   padding-bottom: 0;
 }
 
@@ -72,7 +72,7 @@ main {
 
 @media (max-width: 768px) {
   main {
-    gap: 2.75rem;
+    gap: 2.5rem;
   }
 
   .scroll-fade-wrapper {

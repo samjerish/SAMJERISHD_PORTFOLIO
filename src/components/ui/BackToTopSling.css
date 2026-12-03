@@ -1,0 +1,38 @@
+.back-to-top-sling-wrap {
+  position: relative;
+  z-index: 22;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  padding: 1.5rem 1rem 0.5rem 1rem;
+  user-select: none;
+}
+
+.back-to-top-sling-caption {
+  font-family: var(--font-heading, "Outfit", sans-serif);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+  margin: 0;
+  text-align: center;
+}
+
+body.light-mode .back-to-top-sling-caption {
+  color: rgba(17, 17, 20, 0.72);
+}
+
+@media (max-width: 768px) {
+  .back-to-top-sling-wrap {
+    padding: 1.25rem 1rem 0.25rem 1rem;
+    gap: 0.8rem;
+  }
+
+  .back-to-top-sling-caption {
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+  }
+}

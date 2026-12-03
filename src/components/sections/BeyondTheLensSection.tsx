@@ -68,7 +68,7 @@ export const BeyondTheLensSection: React.FC = () => {
       aria-label="Beyond the Frame Photography Showcase"
     >
       <ScrollExpand
-        src={`${basePath}media/media-4.png`}
+        src={`${basePath}media-opt/media-4.jpg`}
         alt="Green leaves and butterfly - Beyond the Frame cover"
         title="Beyond the Frame"
         scrollHint="Scroll to expand"
