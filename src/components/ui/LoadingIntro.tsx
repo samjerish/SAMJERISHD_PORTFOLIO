@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useEffect, useRef } from "react";
+import { SlideCommit } from "./SlideCommit";
 import "./LoadingIntro.css";
 
 interface LoadingIntroProps {
@@ -50,6 +51,14 @@ export const LoadingIntro: React.FC<LoadingIntroProps> = ({
     timersRef.current.push(exitTimer, completeTimer);
   }, [isExiting, onReveal, onComplete]);
 
+  const handleSlideConfirm = useCallback(() => {
+    if (isExiting) return;
+    const delayTimer = window.setTimeout(() => {
+      handleEnter();
+    }, 260);
+    timersRef.current.push(delayTimer);
+  }, [isExiting, handleEnter]);
+
   // Repeat text for marquee ribbons transition
   const marqueeText = "SAM JERISH D. ".repeat(8);
 
@@ -60,23 +69,6 @@ export const LoadingIntro: React.FC<LoadingIntroProps> = ({
     >
       {/* Welcome Preloader Stage (Featuring transparent cutout of Sam Jerish at laptop) */}
       <div className={`welcome-stage ${isExiting ? "is-exiting" : ""}`}>
-        {/* Full-Screen Carved Obsidian Engraving: SAM JERISH D */}
-        <div className="welcome-engraved-bg" aria-hidden="true">
-          <div className="welcome-engraved-name">
-            <span className="engrave-sam" data-text="SAM">
-              <span className="engrave-face">SAM</span>
-            </span>
-            <span className="engrave-jerish-group">
-              <span className="engrave-jerish" data-text="JERISH">
-                <span className="engrave-face">JERISH</span>
-              </span>{" "}
-              <span className="engrave-d" data-text="D">
-                <span className="engrave-face">D</span>
-              </span>
-            </span>
-          </div>
-        </div>
-
         <div className="welcome-glow-ambient" aria-hidden="true" />
         <div className="welcome-card-content">
           {/* Animated Illustration with completely transparent background */}
@@ -94,15 +86,22 @@ export const LoadingIntro: React.FC<LoadingIntroProps> = ({
           <h1 className="welcome-name">SAM JERISH D</h1>
           <p className="welcome-role">Developer to solve real world problems</p>
 
-          {/* Welcome Call-To-Action Pill Button */}
-          <button
-            type="button"
-            className="welcome-enter-btn"
-            onClick={handleEnter}
-            aria-label="Welcome to my portfolio - Enter site"
-          >
-            <span>Welcome to my portfolio</span>
-          </button>
+          {/* Welcome Slide-To-Open Call-To-Action */}
+          <div className="welcome-enter-wrapper" data-cursor="true">
+            <SlideCommit
+              className="welcome-slide-commit"
+              label="Slide to open"
+              doneLabel="Welcome"
+              width={280}
+              height={56}
+              radius={28}
+              holdMs={0}
+              trackColor="#1c1c21"
+              handleColor="#ffffff"
+              successColor="#ffffff"
+              onConfirm={handleSlideConfirm}
+            />
+          </div>
         </div>
       </div>
 

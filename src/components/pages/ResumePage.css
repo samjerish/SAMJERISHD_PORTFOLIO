@@ -8,7 +8,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 20px));
+  padding-bottom: 0;
 }
 
 .fade-in-page {
@@ -152,6 +152,10 @@
 /* SECTIONS */
 .resume-doc-section {
   margin-bottom: 3.5rem;
+}
+
+.resume-doc-section:last-child {
+  margin-bottom: 1rem;
 }
 
 .section-heading {
@@ -341,6 +345,25 @@
   color: #cccccc;
   font-weight: 500;
   text-transform: uppercase;
+}
+
+.resume-techtext-section {
+  width: 100%;
+  max-width: 1120px;
+  height: clamp(135px, 16vw, 205px);
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  color: #ffffff;
+  position: relative;
+  box-sizing: border-box;
+}
+
+.pro-resume-container .site-page-footer {
+  padding-top: 0.75rem;
+}
+
+body.light-mode .resume-techtext-section {
+  color: #111111;
 }
 
 @media (max-width: 768px) {

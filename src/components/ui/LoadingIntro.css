@@ -67,130 +67,6 @@
   pointer-events: none;
 }
 
-/* ===================================================
-   FULL-SCREEN CARVED SINGLE ENGRAVING: SAM JERISH D
-   =================================================== */
-
-.welcome-engraved-bg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2vh 2vw;
-  box-sizing: border-box;
-  z-index: 2;
-  pointer-events: none;
-  user-select: none;
-  overflow: hidden;
-  -webkit-mask-image: radial-gradient(
-    ellipse 94% 90% at 50% 48%,
-    rgba(0, 0, 0, 1) 42%,
-    rgba(0, 0, 0, 0.55) 78%,
-    rgba(0, 0, 0, 0.16) 100%
-  );
-  mask-image: radial-gradient(
-    ellipse 94% 90% at 50% 48%,
-    rgba(0, 0, 0, 1) 42%,
-    rgba(0, 0, 0, 0.55) 78%,
-    rgba(0, 0, 0, 0.16) 100%
-  );
-  animation: engravedReveal 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes engravedReveal {
-  0% {
-    opacity: 0;
-    transform: scale(1.02);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-.welcome-engraved-name {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5vh;
-  text-align: center;
-  font-family: "Barlow Condensed", "Outfit", var(--font-heading, sans-serif);
-  font-weight: 800;
-  text-transform: uppercase;
-}
-
-.engrave-sam,
-.engrave-jerish,
-.engrave-d {
-  position: relative;
-  display: inline-block;
-}
-
-/* Crisp 1.5px lower beveled catch-light peeking directly beneath the carved trough */
-.engrave-sam::before,
-.engrave-jerish::before,
-.engrave-d::before {
-  content: attr(data-text);
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  color: rgba(255, 255, 255, 0.12);
-  transform: translateY(1.5px);
-  pointer-events: none;
-}
-
-/* Deep recessed dark top shadow peeking 1.5px above the upper wall */
-.engrave-sam::after,
-.engrave-jerish::after,
-.engrave-d::after {
-  content: attr(data-text);
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  color: rgba(0, 0, 0, 0.92);
-  transform: translateY(-1.5px);
-  pointer-events: none;
-}
-
-/* Brushed dark titanium interior face occluding layers cleanly except razor bevels */
-.engrave-face {
-  position: relative;
-  z-index: 2;
-  display: inline-block;
-  background: linear-gradient(
-    180deg,
-    #07080a 0%,
-    #111319 48%,
-    #1a1c24 88%,
-    #0e0f14 100%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-}
-
-.engrave-sam {
-  display: inline-block;
-  font-size: clamp(8rem, 37vw, 35rem);
-  line-height: 0.82;
-  letter-spacing: 0.08em;
-}
-
-.engrave-jerish-group {
-  display: block;
-  white-space: nowrap;
-  font-size: clamp(4.8rem, 23.5vw, 22rem);
-  line-height: 0.85;
-  letter-spacing: 0.025em;
-}
-
 .welcome-glow-ambient {
   position: absolute;
   width: clamp(460px, 62vw, 820px);
@@ -326,48 +202,40 @@
   opacity: 0.9;
 }
 
-.welcome-enter-btn {
-  margin-top: clamp(0.65rem, 1.3vh, 0.95rem);
+.welcome-enter-wrapper {
+  margin-top: clamp(0.85rem, 1.8vh, 1.2rem);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.65rem;
-  padding: 15px 32px;
-  border-radius: 9999px;
-  background: #ffffff;
-  color: #0a0a0c;
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  box-shadow:
-    0 8px 30px rgba(0, 0, 0, 0.7),
-    0 0 20px rgba(255, 255, 255, 0.25);
+}
+
+.welcome-slide-commit {
   font-family: var(--font-heading, "Outfit", sans-serif);
-  font-size: clamp(0.95rem, 1.3vw, 1.08rem);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  cursor: pointer;
-  transition:
-    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-    background 0.2s ease,
-    border-color 0.2s ease,
-    box-shadow 0.25s ease;
-  user-select: none;
 }
 
-.welcome-enter-btn:hover {
-  background: #f4f4f5;
-  transform: scale(1.05) translateY(-2px);
+.welcome-slide-commit .slide-commit__track {
+  border: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow:
-    0 12px 38px rgba(255, 255, 255, 0.35),
+    0 10px 32px rgba(0, 0, 0, 0.7),
+    0 0 24px rgba(255, 255, 255, 0.08);
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.welcome-slide-commit:hover .slide-commit__track,
+.welcome-slide-commit[data-held] .slide-commit__track {
+  border-color: rgba(255, 255, 255, 0.34);
+  box-shadow:
+    0 12px 36px rgba(0, 0, 0, 0.8),
+    0 0 28px rgba(255, 255, 255, 0.16);
+}
+
+.welcome-slide-commit[data-phase='done'] .slide-commit__track {
+  border-color: rgba(255, 255, 255, 0.65);
+  box-shadow:
+    0 12px 38px rgba(255, 255, 255, 0.32),
     0 6px 20px rgba(0, 0, 0, 0.9);
-}
-
-.welcome-enter-btn:active {
-  transform: scale(0.98);
-}
-
-.welcome-enter-btn:focus-visible {
-  outline: 2px solid #ffffff;
-  outline-offset: 4px;
 }
 
 /* ===================================================
@@ -491,56 +359,6 @@
    =================================================== */
 
 @media (max-width: 768px) {
-  .welcome-engraved-bg {
-    padding: 4dvh 4vw;
-    -webkit-mask-image: radial-gradient(
-      ellipse 110% 102% at 50% 50%,
-      rgba(0, 0, 0, 1) 48%,
-      rgba(0, 0, 0, 0.65) 84%,
-      rgba(0, 0, 0, 0.28) 100%
-    );
-    mask-image: radial-gradient(
-      ellipse 110% 102% at 50% 50%,
-      rgba(0, 0, 0, 1) 48%,
-      rgba(0, 0, 0, 0.65) 84%,
-      rgba(0, 0, 0, 0.28) 100%
-    );
-  }
-
-  .welcome-engraved-name {
-    height: 100dvh;
-    justify-content: space-evenly;
-    gap: 1dvh;
-    padding: 0;
-  }
-
-  .engrave-sam {
-    font-size: clamp(6rem, 44vw, 12.5rem);
-    line-height: 0.8;
-    letter-spacing: 0.06em;
-  }
-
-  .engrave-jerish-group {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2.2dvh;
-    white-space: normal;
-  }
-
-  .engrave-jerish {
-    display: inline-block;
-    font-size: clamp(4.8rem, 32vw, 9.2rem);
-    line-height: 0.82;
-    letter-spacing: 0.02em;
-  }
-
-  .engrave-d {
-    display: inline-block;
-    font-size: clamp(6rem, 44vw, 12.5rem);
-    line-height: 0.8;
-  }
-
   .welcome-card-content {
     padding: 1.25rem 1.25rem;
     max-width: 100%;
@@ -562,11 +380,8 @@
     max-width: 290px;
   }
 
-  .welcome-enter-btn {
-    margin-top: 0.8rem;
-    padding: 13px 26px;
-    font-size: 0.94rem;
-    min-height: 46px;
+  .welcome-enter-wrapper {
+    margin-top: 0.9rem;
   }
 
   .ribbons-container {

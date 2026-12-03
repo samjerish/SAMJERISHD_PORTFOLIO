@@ -1,8 +1,8 @@
-.scroll-reveal {
+:where(.scroll-reveal) {
   margin: 20px 0;
 }
 
-.scroll-reveal-text {
+:where(.scroll-reveal-text) {
   display: block;
   font-size: clamp(1.6rem, 4vw, 3rem);
   line-height: 1.5;

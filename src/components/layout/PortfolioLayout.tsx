@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { HeroSection } from "../sections/HeroSection";
 import { AboutRevealSection } from "../sections/AboutRevealSection";
 import { ProjectsSection } from "../sections/ProjectsSection";
@@ -6,6 +6,66 @@ import { BeyondTheLensSection } from "../sections/BeyondTheLensSection";
 import { ExperienceSection } from "../sections/ExperienceSection";
 import { ContactSection } from "../sections/ContactSection";
 import "./PortfolioLayout.css";
+
+interface CinematicSectionProps {
+  children: React.ReactNode;
+  className?: string;
+  initialVisible?: boolean;
+  allowTransform?: boolean;
+}
+
+const CinematicSection: React.FC<CinematicSectionProps> = ({
+  children,
+  className = "",
+  initialVisible = false,
+  allowTransform = true,
+}) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [isVisible, setIsVisible] = useState(initialVisible);
+  const [scrollDir, setScrollDir] = useState<"above" | "below">("below");
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    if (reduceMotion) {
+      setIsVisible(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsVisible(true);
+        } else {
+          setScrollDir(entry.boundingClientRect.top < 0 ? "above" : "below");
+          setIsVisible(false);
+        }
+      },
+      {
+        root: null,
+        rootMargin: "-4% 0px -4% 0px",
+        threshold: 0,
+      },
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      data-scroll-dir={scrollDir}
+      className={`scroll-fade-wrapper${allowTransform ? " has-cinematic-drift" : ""}${isVisible ? " is-section-visible" : ""}${className ? ` ${className}` : ""}`}
+    >
+      {children}
+    </div>
+  );
+};
 
 export const PortfolioLayout: React.FC<{
   onNavigate: (
@@ -119,24 +179,24 @@ export const PortfolioLayout: React.FC<{
         </div>
       </div>
       <main ref={mainRef}>
-        <div className="scroll-fade-wrapper">
+        <CinematicSection initialVisible>
           <HeroSection onNavigate={onNavigate} />
-        </div>
-        <div className="scroll-fade-wrapper">
-          <AboutRevealSection />
-        </div>
-        <div className="scroll-fade-wrapper">
+        </CinematicSection>
+        <CinematicSection allowTransform={false}>
           <ProjectsSection onNavigate={onNavigate} />
-        </div>
-        <div className="scroll-fade-wrapper">
+        </CinematicSection>
+        <CinematicSection>
+          <AboutRevealSection />
+        </CinematicSection>
+        <CinematicSection allowTransform={false}>
           <BeyondTheLensSection />
-        </div>
-        <div className="scroll-fade-wrapper experience-section-wrapper">
+        </CinematicSection>
+        <CinematicSection className="experience-section-wrapper">
           <ExperienceSection onNavigate={onNavigate} />
-        </div>
-        <div className="scroll-fade-wrapper">
+        </CinematicSection>
+        <CinematicSection>
           <ContactSection onNavigate={onNavigate} />
-        </div>
+        </CinematicSection>
       </main>
     </div>
   );

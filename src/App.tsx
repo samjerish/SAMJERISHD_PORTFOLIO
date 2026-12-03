@@ -1,5 +1,7 @@
 import { useState, useCallback, useEffect } from "react";
 import Lenis from "lenis";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { LoadingIntro } from "./components/ui/LoadingIntro";
 import { RibbonTransition } from "./components/ui/RibbonTransition";
 import { PortfolioLayout } from "./components/layout/PortfolioLayout";
@@ -43,6 +45,8 @@ function App() {
         window.scrollTo(0, 0);
         lenis?.scrollTo(0, { immediate: true });
         lenis?.start();
+        gsap.registerPlugin(ScrollTrigger);
+        requestAnimationFrame(() => ScrollTrigger.refresh());
       }
     } else {
       window.scrollTo(0, 0);

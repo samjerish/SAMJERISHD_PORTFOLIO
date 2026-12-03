@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import "./ContactSection.css";
 import { Mail } from "lucide-react";
 import { FiGithub, FiInstagram, FiLinkedin } from "react-icons/fi";
@@ -13,7 +13,6 @@ interface ContactSectionProps {
 }
 
 export const ContactSection: React.FC<ContactSectionProps> = () => {
-  const [isVisible, setIsVisible] = useState(false);
   const [wordIndex, setWordIndex] = useState(0);
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== "undefined" ? window.innerWidth <= 768 : false,
@@ -24,7 +23,6 @@ export const ContactSection: React.FC<ContactSectionProps> = () => {
       : false,
   );
   const words = ["build", "create", "make"];
-  const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const onResize = () => setIsMobile(window.innerWidth <= 768);
@@ -45,38 +43,19 @@ export const ContactSection: React.FC<ContactSectionProps> = () => {
   }, []);
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-          if (sectionRef.current) observer.unobserve(sectionRef.current);
-        }
-      },
-      {
-        root: null,
-        rootMargin: "0px",
-        threshold: 0.15,
-      },
-    );
-
-    const node = sectionRef.current;
-    if (node) observer.observe(node);
-
     const wordInterval = setInterval(() => {
       setWordIndex((prev) => (prev + 1) % words.length);
     }, 2000);
 
     return () => {
-      if (node) observer.unobserve(node);
       clearInterval(wordInterval);
     };
   }, [words.length]);
 
   return (
     <section
-      ref={sectionRef}
       id="contact"
-      className={`dark-contact-section ${isVisible ? "is-visible" : ""}`}
+      className="dark-contact-section"
     >
       <div className="contact-hyperspeed-layer" aria-hidden="true">
         {!isMobile && (

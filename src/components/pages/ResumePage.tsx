@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import "./ResumePage.css";
 import { ArrowLeft, Download } from "lucide-react";
 import { Footer } from "../layout/Footer";
+import { TechText } from "../ui/TechText";
 import dtsLogo from "../../assets/companies/dts-logo.png";
 import swiftantLogo from "../../assets/companies/swiftant-logo.png";
 
@@ -260,6 +261,25 @@ export const ResumePage: React.FC<ResumePageProps> = ({ onNavigate }) => {
           </div>
         </section>
       </div>
+
+      {/* Bottom Interactive TechText Signature */}
+      <div className="resume-techtext-section">
+        <TechText
+          text="SAM JERISH D"
+          fontFamily='"Plus Jakarta Sans", "Outfit", sans-serif'
+          fontWeight={800}
+          fontSize={150}
+          reveal="letter"
+          dashLength={4}
+          dashGap={2}
+          specks={15}
+          intro="none"
+          introDuration={2}
+          clickKick
+          guides={false}
+        />
+      </div>
+
       <Footer />
     </div>
   );

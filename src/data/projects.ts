@@ -124,7 +124,7 @@ export const projects: Project[] = [
     },
     link: "https://samjerish.github.io/FOCUSFLOW",
     githubUrl: "https://github.com/samjerish/FOCUSFLOW",
-    image: `${import.meta.env.BASE_URL}PROJECTS%20ASSESTS/focsuflow.png`,
+    image: `${import.meta.env.BASE_URL}PROJECTS%20ASSESTS/focusflow.jpg`,
     tag: "Productivity Tool",
     date: "2026",
   },

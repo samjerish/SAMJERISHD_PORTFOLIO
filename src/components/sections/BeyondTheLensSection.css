@@ -90,11 +90,12 @@
   user-select: none;
 }
 
-.beyond-frame-dome-stage {
+.beyond-frame-carousel-stage {
   position: relative;
   width: 100vw;
   max-width: 100%;
-  height: clamp(560px, 84vh, 880px);
+  height: clamp(460px, 68vh, 640px);
+  color: #ffffff;
 }
 
 @media (max-width: 768px) {
@@ -127,11 +128,9 @@
     letter-spacing: 0.14em;
   }
 
-  .beyond-frame-dome-stage {
+  .beyond-frame-carousel-stage {
     width: 100%;
-    height: clamp(390px, 56vh, 490px);
-    border-radius: 20px;
-    overflow: hidden;
+    height: clamp(380px, 56vh, 460px);
   }
 }
 
@@ -143,4 +142,8 @@ body.light-mode .beyond-frame-highlight {
 
 body.light-mode .beyond-frame-story-text {
   color: #e4e4e7 !important;
+}
+
+body.light-mode .beyond-frame-carousel-stage {
+  color: #111111;
 }

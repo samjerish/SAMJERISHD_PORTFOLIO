@@ -77,7 +77,6 @@ export const ExperienceSection: React.FC<{
     page: "home" | "media" | "about" | "projects" | "contact" | "resume",
   ) => void;
 }> = ({ onNavigate: _onNavigate }) => {
-  const [isVisible, setIsVisible] = useState(false);
   const [photoIndex, setPhotoIndex] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
@@ -195,7 +194,6 @@ export const ExperienceSection: React.FC<{
       ([entry]) => {
         isInViewRef.current = entry.isIntersecting;
         if (entry.isIntersecting) {
-          setIsVisible(true);
           if (animFrameRef.current === null) {
             animFrameRef.current = requestAnimationFrame(animate);
           }
@@ -427,7 +425,7 @@ export const ExperienceSection: React.FC<{
       className={`experience-container ${isDragging ? "is-card-dragging" : ""}`}
     >
       <div className="experience-content-wrapper">
-        <div className={`story-experience-combo-block ${isVisible ? "is-visible" : ""}`}>
+        <div className="story-experience-combo-block">
           {/* Left Side: Timeline */}
           <div className="experience-timeline-col">
             <div className="story-experience-header">

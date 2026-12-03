@@ -276,49 +276,66 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
       }
       render();
 
+      let cleanupEnter: (() => void) | null = null;
+      let resizeObserver: ResizeObserver | null = null;
+
       if (mode === "enter") {
-        let played = false;
+        let activeTween: gsap.core.Tween | null = null;
+        let rotTween: gsap.core.Tween | null = null;
+
         const play = () => {
-          if (played) return;
-          played = true;
-          gsap.to(state, {
+          activeTween?.kill();
+          rotTween?.kill();
+          activeTween = gsap.to(state, {
             p: 1,
             duration: total(),
-            ease: "none",
+            ease: "power2.out",
             onUpdate: render,
           });
           if (baseRotation) {
-            gsap.to(el, {
+            rotTween = gsap.to(el, {
               rotate: 0,
-              duration: Math.min(total(), 1.4),
+              duration: Math.min(total(), 1.2),
               ease: "power3.out",
             });
           }
         };
-        const startAt = () => {
-          const view = viewportHeight();
-          const top =
-            el.getBoundingClientRect().top -
-            (scroller instanceof HTMLElement
-              ? scroller.getBoundingClientRect().top +
-                scroller.clientTop -
-                scroller.scrollTop
-              : -window.scrollY);
-          const raw = top - view + 0.2 * Math.min(el.offsetHeight, view);
-          return Math.min(raw, ScrollTrigger.maxScroll(scroller) - 1);
+
+        const reset = () => {
+          activeTween?.kill();
+          rotTween?.kill();
+          state.p = 0;
+          last.fill(-1);
+          render();
+          if (baseRotation) {
+            gsap.set(el, { transformOrigin: "0% 50%", rotate: baseRotation });
+          }
         };
-        if (baseRotation)
+
+        if (baseRotation) {
           gsap.set(el, { transformOrigin: "0% 50%", rotate: baseRotation });
-        ScrollTrigger.create({
-          trigger: el,
-          scroller,
-          start: startAt,
-          onEnter: play,
-          onLeave: play,
-          onRefresh: (self) => {
-            if (self.progress > 0) play();
+        }
+
+        const observer = new IntersectionObserver(
+          ([entry]) => {
+            if (entry.isIntersecting) {
+              play();
+            } else {
+              reset();
+            }
           },
-        });
+          {
+            root: scroller instanceof HTMLElement ? scroller : null,
+            rootMargin: "0px 0px -4% 0px",
+            threshold: 0.02,
+          },
+        );
+        observer.observe(el);
+        cleanupEnter = () => {
+          observer.disconnect();
+          activeTween?.kill();
+          rotTween?.kill();
+        };
       } else {
         if (baseRotation) {
           gsap.fromTo(
@@ -352,7 +369,7 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
         });
       }
 
-      const resizeObserver =
+      resizeObserver =
         splitBy === "lines" && typeof ResizeObserver !== "undefined"
           ? new ResizeObserver(() => {
               measure();
@@ -363,6 +380,7 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
       resizeObserver?.observe(textEl);
 
       return () => {
+        cleanupEnter?.();
         resizeObserver?.disconnect();
         pieces.forEach((piece) => {
           piece.style.opacity = "";

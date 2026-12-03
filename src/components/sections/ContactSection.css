@@ -19,18 +19,6 @@
   box-sizing: border-box;
   overflow: hidden;
   font-family: var(--font-primary, "Inter", sans-serif);
-
-  /* Scroll animation entrance */
-  opacity: 0;
-  transform: translateY(30px);
-  transition:
-    opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.dark-contact-section.is-visible {
-  opacity: 1;
-  transform: translateY(0);
 }
 
 .contact-hyperspeed-layer {

@@ -1,17 +1,46 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { ScrollExpand } from "../ui/ScrollExpand";
-import { DomeGallery, type DomeGalleryImageInput } from "../ui/DomeGallery";
+import { FlexCarousel, type FlexCarouselItem } from "../ui/FlexCarousel";
 import "./BeyondTheLensSection.css";
+
+const RAW_PHOTOS = [
+  "media-opt/media-1.jpg",
+  "media-opt/media-2.jpg",
+  "media-opt/media-3.jpg",
+  "media-opt/media-4.jpg",
+  "media-opt/media-5.jpg",
+  "media-opt/6.jpg",
+  "media-opt/7.jpg",
+  "media-opt/8.jpg",
+  "media-opt/9.jpg",
+  "media-opt/10.jpg",
+  "media-opt/11.jpg",
+  "media-opt/12.jpg",
+  "media-opt/Screenshot 2026-08-29 at 19.58.05.jpg",
+  "media-opt/Screenshot 2026-08-29 at 19.58.18.jpg",
+  "media-opt/Screenshot 2026-08-29 at 19.58.25.jpg",
+  "media-opt/Screenshot 2026-08-29 at 19.58.30.jpg",
+  "media-opt/Screenshot 2026-08-29 at 19.58.42.jpg",
+  "media-opt/Screenshot 2026-08-29 at 19.58.51.jpg",
+  "media-opt/Screenshot 2026-08-29 at 19.58.56.jpg",
+  "media-opt/Screenshot 2026-08-29 at 19.59.03.jpg",
+  "media-opt/Screenshot 2026-08-29 at 19.59.12.jpg",
+  "media-opt/Screenshot 2026-08-29 at 19.59.20.jpg",
+  "media-opt/Screenshot 2026-08-29 at 19.59.29.jpg",
+  "media-opt/Screenshot 2026-08-29 at 19.59.43.jpg",
+  "media-opt/Screenshot 2026-08-29 at 19.59.49.jpg",
+  "media-opt/Screenshot 2026-08-29 at 20.00.04.jpg",
+  "media-opt/Screenshot 2026-08-29 at 20.00.15.jpg",
+  "media-opt/Screenshot 2026-08-29 at 20.00.23.jpg",
+  "media-opt/Screenshot 2026-08-29 at 20.00.40.jpg",
+  "media-opt/Screenshot 2026-08-29 at 20.00.46.jpg",
+  "media-opt/Screenshot 2026-08-29 at 20.00.51.jpg",
+];
 
 export const BeyondTheLensSection: React.FC = () => {
   const basePath = import.meta.env.BASE_URL;
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== "undefined" ? window.innerWidth <= 768 : false,
-  );
-  const [isLightMode, setIsLightMode] = useState(() =>
-    typeof document !== "undefined"
-      ? document.body.classList.contains("light-mode")
-      : false,
   );
 
   useEffect(() => {
@@ -20,53 +49,15 @@ export const BeyondTheLensSection: React.FC = () => {
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
-  useEffect(() => {
-    const syncTheme = () => {
-      setIsLightMode(document.body.classList.contains("light-mode"));
-    };
-    const observer = new MutationObserver(syncTheme);
-    observer.observe(document.body, {
-      attributes: true,
-      attributeFilter: ["class"],
-    });
-    return () => observer.disconnect();
-  }, []);
-
   // All 31 photography moments from Beyond the Frame in full color
-  const domeImages: DomeGalleryImageInput[] = useMemo(
-    () => [
-      { src: `${basePath}media-opt/media-1.jpg`, fullSrc: `${basePath}media/media-1.jpg`, alt: "Beyond the Frame 1" },
-      { src: `${basePath}media-opt/media-2.jpg`, fullSrc: `${basePath}media/media-2.jpg`, alt: "Beyond the Frame 2" },
-      { src: `${basePath}media-opt/media-3.jpg`, fullSrc: `${basePath}media/media-3.jpg`, alt: "Beyond the Frame 3" },
-      { src: `${basePath}media-opt/media-4.jpg`, fullSrc: `${basePath}media/media-4.png`, alt: "Beyond the Frame 4" },
-      { src: `${basePath}media-opt/media-5.jpg`, fullSrc: `${basePath}media/media-5.jpg`, alt: "Beyond the Frame 5" },
-      { src: `${basePath}media-opt/6.jpg`, fullSrc: `${basePath}6.JPG`, alt: "Beyond the Frame 6" },
-      { src: `${basePath}media-opt/7.jpg`, fullSrc: `${basePath}7.JPG`, alt: "Beyond the Frame 7" },
-      { src: `${basePath}media-opt/8.jpg`, fullSrc: `${basePath}8.JPG`, alt: "Beyond the Frame 8" },
-      { src: `${basePath}media-opt/9.jpg`, fullSrc: `${basePath}9.JPG`, alt: "Beyond the Frame 9" },
-      { src: `${basePath}media-opt/10.jpg`, fullSrc: `${basePath}10.jpg`, alt: "Beyond the Frame 10" },
-      { src: `${basePath}media-opt/11.jpg`, fullSrc: `${basePath}11.JPG`, alt: "Beyond the Frame 11" },
-      { src: `${basePath}media-opt/12.jpg`, fullSrc: `${basePath}12.JPG`, alt: "Beyond the Frame 12" },
-      { src: `${basePath}media-opt/Screenshot 2026-08-29 at 19.58.05.jpg`, fullSrc: `${basePath}Screenshot 2026-08-29 at 19.58.05.png`, alt: "Beyond the Frame 13" },
-      { src: `${basePath}media-opt/Screenshot 2026-08-29 at 19.58.18.jpg`, fullSrc: `${basePath}Screenshot 2026-08-29 at 19.58.18.png`, alt: "Beyond the Frame 14" },
-      { src: `${basePath}media-opt/Screenshot 2026-08-29 at 19.58.25.jpg`, fullSrc: `${basePath}Screenshot 2026-08-29 at 19.58.25.png`, alt: "Beyond the Frame 15" },
-      { src: `${basePath}media-opt/Screenshot 2026-08-29 at 19.58.30.jpg`, fullSrc: `${basePath}Screenshot 2026-08-29 at 19.58.30.png`, alt: "Beyond the Frame 16" },
-      { src: `${basePath}media-opt/Screenshot 2026-08-29 at 19.58.42.jpg`, fullSrc: `${basePath}Screenshot 2026-08-29 at 19.58.42.png`, alt: "Beyond the Frame 17" },
-      { src: `${basePath}media-opt/Screenshot 2026-08-29 at 19.58.51.jpg`, fullSrc: `${basePath}Screenshot 2026-08-29 at 19.58.51.png`, alt: "Beyond the Frame 18" },
-      { src: `${basePath}media-opt/Screenshot 2026-08-29 at 19.58.56.jpg`, fullSrc: `${basePath}Screenshot 2026-08-29 at 19.58.56.png`, alt: "Beyond the Frame 19" },
-      { src: `${basePath}media-opt/Screenshot 2026-08-29 at 19.59.03.jpg`, fullSrc: `${basePath}Screenshot 2026-08-29 at 19.59.03.png`, alt: "Beyond the Frame 20" },
-      { src: `${basePath}media-opt/Screenshot 2026-08-29 at 19.59.12.jpg`, fullSrc: `${basePath}Screenshot 2026-08-29 at 19.59.12.png`, alt: "Beyond the Frame 21" },
-      { src: `${basePath}media-opt/Screenshot 2026-08-29 at 19.59.20.jpg`, fullSrc: `${basePath}Screenshot 2026-08-29 at 19.59.20.png`, alt: "Beyond the Frame 22" },
-      { src: `${basePath}media-opt/Screenshot 2026-08-29 at 19.59.29.jpg`, fullSrc: `${basePath}Screenshot 2026-08-29 at 19.59.29.png`, alt: "Beyond the Frame 23" },
-      { src: `${basePath}media-opt/Screenshot 2026-08-29 at 19.59.43.jpg`, fullSrc: `${basePath}Screenshot 2026-08-29 at 19.59.43.png`, alt: "Beyond the Frame 24" },
-      { src: `${basePath}media-opt/Screenshot 2026-08-29 at 19.59.49.jpg`, fullSrc: `${basePath}Screenshot 2026-08-29 at 19.59.49.png`, alt: "Beyond the Frame 25" },
-      { src: `${basePath}media-opt/Screenshot 2026-08-29 at 20.00.04.jpg`, fullSrc: `${basePath}Screenshot 2026-08-29 at 20.00.04.png`, alt: "Beyond the Frame 26" },
-      { src: `${basePath}media-opt/Screenshot 2026-08-29 at 20.00.15.jpg`, fullSrc: `${basePath}Screenshot 2026-08-29 at 20.00.15.png`, alt: "Beyond the Frame 27" },
-      { src: `${basePath}media-opt/Screenshot 2026-08-29 at 20.00.23.jpg`, fullSrc: `${basePath}Screenshot 2026-08-29 at 20.00.23.png`, alt: "Beyond the Frame 28" },
-      { src: `${basePath}media-opt/Screenshot 2026-08-29 at 20.00.40.jpg`, fullSrc: `${basePath}Screenshot 2026-08-29 at 20.00.40.png`, alt: "Beyond the Frame 29" },
-      { src: `${basePath}media-opt/Screenshot 2026-08-29 at 20.00.46.jpg`, fullSrc: `${basePath}Screenshot 2026-08-29 at 20.00.46.png`, alt: "Beyond the Frame 30" },
-      { src: `${basePath}media-opt/Screenshot 2026-08-29 at 20.00.51.jpg`, fullSrc: `${basePath}Screenshot 2026-08-29 at 20.00.51.png`, alt: "Beyond the Frame 31" },
-    ],
+  const carouselItems: FlexCarouselItem[] = useMemo(
+    () =>
+      RAW_PHOTOS.map((file, index) => ({
+        src: `${basePath}${file}`,
+        alt: `Beyond the Frame ${index + 1}`,
+        title: `Frame ${String(index + 1).padStart(2, "0")}`,
+        subtitle: "Beyond the Frame",
+      })),
     [basePath],
   );
 
@@ -110,33 +101,27 @@ export const BeyondTheLensSection: React.FC = () => {
         </div>
       </ScrollExpand>
 
-      {/* Interactive 3D Dome Gallery displaying all 31 photos in full color */}
+      {/* Interactive FlexCarousel displaying all 31 photos */}
       <div className="beyond-frame-dome-wrap">
         <div className="beyond-frame-dome-hint" aria-hidden="true">
           <span>
             {isMobile
-              ? "DRAG DOME TO SPIN · TAP PHOTO TO VIEW"
-              : "DRAG TO EXPLORE · CLICK TO VIEW"}
+              ? "SWIPE TO EXPLORE · TAP PHOTO TO FOCUS"
+              : "DRAG OR SWIPE · CLICK PHOTO TO FOCUS"}
           </span>
         </div>
-        <div className="beyond-frame-dome-stage">
-          <DomeGallery
-            images={domeImages}
-            fit={isMobile ? 0.86 : 0.88}
-            fitBasis="width"
-            minRadius={isMobile ? 380 : 760}
-            padFactor={0.22}
-            overlayBlurColor={isLightMode ? "#f5f5f7" : "#050507"}
-            maxVerticalRotationDeg={6}
-            dragSensitivity={20}
-            enlargeTransitionMs={320}
-            segments={isMobile ? 24 : 35}
-            dragDampening={2}
-            openedImageWidth={isMobile ? "82vw" : "460px"}
-            openedImageHeight={isMobile ? "82vw" : "460px"}
-            imageBorderRadius="22px"
-            openedImageBorderRadius="24px"
-            grayscale={false}
+        <div className="beyond-frame-carousel-stage">
+          <FlexCarousel
+            items={carouselItems}
+            preset="liquid"
+            intro="rise"
+            cardHeight={isMobile ? 0.48 : 0.52}
+            gap={isMobile ? 10 : 12}
+            radius={16}
+            squeeze={0.2}
+            focusOnClick
+            captions
+            captureWheel={false}
           />
         </div>
       </div>

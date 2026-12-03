@@ -48,7 +48,7 @@ export const HeroSection: React.FC<{
 
   const handleScrollDown = () => {
     const nextEl =
-      document.getElementById("about") || document.getElementById("projects");
+      document.getElementById("projects") || document.getElementById("about");
     const lenis = (window as unknown as {
       __lenis?: {
         scrollTo: (

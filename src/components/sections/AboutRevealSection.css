@@ -1,6 +1,6 @@
 .about-reveal-section {
   width: 100%;
-  padding: clamp(4.5rem, 10vh, 8rem) clamp(1.25rem, 4vw, 4rem) clamp(4rem, 9vh, 7rem) clamp(1.25rem, 4vw, 4rem);
+  padding: 0 clamp(1.25rem, 4vw, 4rem) clamp(4rem, 9vh, 7rem) clamp(1.25rem, 4vw, 4rem);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -123,7 +123,7 @@
 }
 
 .about-reveal-title-grey {
-  color: #71717a;
+  color: #a1a1aa;
 }
 
 .about-reveal-copy {
@@ -186,7 +186,7 @@ body.light-mode .about-reveal-copy {
 
 @media (max-width: 768px) {
   .about-reveal-section {
-    padding: 3rem 1.25rem 2.4rem 1.25rem;
+    padding: 0 1.25rem 2.4rem 1.25rem;
   }
 
   .about-reveal-inner {

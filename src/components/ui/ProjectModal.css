@@ -203,8 +203,8 @@
 .pm-screenshot-img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: top center;
+  object-fit: contain;
+  object-position: center;
   border-radius: 0;
   display: block;
 }
