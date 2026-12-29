@@ -269,4 +269,49 @@ export const projects: Project[] = [
     tag: "Robotics & Vision",
     date: "2024",
   },
+  {
+    id: 6,
+    name: "EKATRA",
+    brandName: "EKATRA",
+    headline: "EKATRA — Everything. Together. Simplified.",
+    readingTime: "4 min read",
+    summaryLines: [
+      "An independent digital documentation portal for Indian citizens.",
+      "Discover required government documents, verify supporting proofs, and follow official application procedures.",
+      "Keep personal copies organized in private cloud storage localized strictly to your account.",
+    ],
+    pills: ["React", "TypeScript", "Cloud Storage", "Web App"],
+    cardClass: "theme-ekatra",
+    techStack: ["React", "TypeScript", "Tailwind CSS", "Private Cloud Storage"],
+    description:
+      "An independent digital documentation portal for Indian citizens. Discover required government documents, verify supporting proofs, follow official application procedures, and keep personal copies organized in private cloud storage.",
+    shortDesc:
+      "An independent digital documentation portal for Indian citizens. Discover required government documents, verify supporting proofs, follow official application procedures, and keep personal copies organized in private cloud storage.",
+    problemStatement:
+      "Indian government documentation rules, fees, and portals are spread across central and state websites, and citizens frequently lose days at facilitation centres due to missing supporting proofs.",
+    solution:
+      "EKATRA brings verified eligibility criteria and numbered step-by-step procedures together in plain language, lets citizens verify mandatory and optional documents before applying, and provides a personal checklist with private cloud storage and renewal reminders.",
+    myWork: [
+      "Designed and built the Citizen Documentation Assistant portal with a clean, accessible dark-mode interface.",
+      "Structured plain-language eligibility criteria, numbered application guides, and mandatory/optional document verification checklists.",
+      "Implemented private document storage localized strictly to the user's account with lifetime tracking and renewal reminders.",
+    ],
+    usage:
+      "Used by Indian citizens to discover required government documents, verify supporting proofs before visiting facilitation centres, and store personal copies securely.",
+    architecture:
+      "Modern React + TypeScript web application with structured document guides, verification checklists, and account-localized private cloud storage.",
+    impact:
+      "Simplifies navigating central and state documentation procedures while helping citizens avoid wasted trips due to missing supporting proofs.",
+    aiInsights: {
+      problem: "Fragmented government documentation rules and frequent rejections at facilitation centres due to missing supporting proofs.",
+      techStack: "React, TypeScript, Tailwind CSS, and private cloud storage.",
+      architecture: "Citizen documentation portal with verified eligibility guides, document checklists, and account-localized storage.",
+      impact: "Helps Indian citizens prepare mandatory proofs beforehand and keep lifetime documents organized in one place."
+    },
+    link: "https://ekatra-sage.vercel.app",
+    githubUrl: "",
+    image: `${import.meta.env.BASE_URL}PROJECTS%20ASSESTS/ekatra.jpg`,
+    tag: "Civic Tech",
+    date: "2026",
+  },
 ];

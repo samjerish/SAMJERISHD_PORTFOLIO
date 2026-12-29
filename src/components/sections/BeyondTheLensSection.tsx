@@ -35,6 +35,11 @@ const RAW_PHOTOS = [
   "media-opt/Screenshot 2026-08-29 at 20.00.40.jpg",
   "media-opt/Screenshot 2026-08-29 at 20.00.46.jpg",
   "media-opt/Screenshot 2026-08-29 at 20.00.51.jpg",
+  "media-opt/btf-1.jpg",
+  "media-opt/btf-2.jpg",
+  "media-opt/btf-3.jpg",
+  "media-opt/btf-4.jpg",
+  "media-opt/btf-5.jpg",
 ];
 
 export const BeyondTheLensSection: React.FC = () => {
