@@ -1,5 +1,6 @@
 import React, { useState, useCallback, useEffect, useRef } from "react";
 import { SlideCommit } from "./SlideCommit";
+import { NewYearCelebration } from "./NewYearCelebration";
 import "./LoadingIntro.css";
 
 interface LoadingIntroProps {
@@ -7,7 +8,7 @@ interface LoadingIntroProps {
   onComplete: () => void;
 }
 
-type Phase = "welcome" | "enter" | "ribbons" | "exit";
+type Phase = "welcome" | "newyear" | "enter" | "ribbons" | "exit";
 
 export const LoadingIntro: React.FC<LoadingIntroProps> = ({
   onReveal,
@@ -15,6 +16,7 @@ export const LoadingIntro: React.FC<LoadingIntroProps> = ({
 }) => {
   const [phase, setPhase] = useState<Phase>("welcome");
   const [isExiting, setIsExiting] = useState(false);
+  const [isNewYearExiting, setIsNewYearExiting] = useState(false);
   const timersRef = useRef<number[]>([]);
   const rafRef = useRef<number | null>(null);
 
@@ -26,9 +28,7 @@ export const LoadingIntro: React.FC<LoadingIntroProps> = ({
     };
   }, []);
 
-  const handleEnter = useCallback(() => {
-    if (isExiting) return;
-    setIsExiting(true);
+  const startRibbonsExit = useCallback(() => {
     setPhase("enter");
 
     // Wait one paint frame so ribbons mount cleanly offscreen before sliding in (zero flicker)
@@ -40,6 +40,7 @@ export const LoadingIntro: React.FC<LoadingIntroProps> = ({
 
     // Once ribbons sweep across and mask the screen, part them slowly and smoothly to reveal the website
     const exitTimer = window.setTimeout(() => {
+      setIsNewYearExiting(true);
       onReveal?.();
       setPhase("exit");
     }, 1250);
@@ -49,7 +50,13 @@ export const LoadingIntro: React.FC<LoadingIntroProps> = ({
     }, 4200);
 
     timersRef.current.push(exitTimer, completeTimer);
-  }, [isExiting, onReveal, onComplete]);
+  }, [onReveal, onComplete]);
+
+  const handleEnter = useCallback(() => {
+    if (isExiting) return;
+    setIsExiting(true);
+    setPhase("newyear");
+  }, [isExiting]);
 
   const handleSlideConfirm = useCallback(() => {
     if (isExiting) return Promise.resolve();
@@ -103,7 +110,7 @@ export const LoadingIntro: React.FC<LoadingIntroProps> = ({
           <div className="welcome-enter-wrapper" data-cursor="true">
             <SlideCommit
               className="welcome-slide-commit"
-              label="Slide to welcome"
+              label="Slide to open"
               doneLabel="Welcome"
               trackColor="#262626"
               handleColor="#f5f5f5"
@@ -123,8 +130,22 @@ export const LoadingIntro: React.FC<LoadingIntroProps> = ({
         </div>
       </div>
 
+      {/* New Year 2027 Fireworks Celebration right after Slide to open; stays until ribbons mask & open */}
+      {(phase === "newyear" || phase === "enter" || phase === "ribbons") && (
+        <NewYearCelebration
+          isExiting={isNewYearExiting}
+          onSkip={() => {
+            if (phase === "newyear") {
+              timersRef.current.forEach((id) => clearTimeout(id));
+              timersRef.current = [];
+              startRibbonsExit();
+            }
+          }}
+        />
+      )}
+
       {/* Marquee Ribbons Transition - mounted only when entering to guarantee zero flicker on loading page */}
-      {phase !== "welcome" && (
+      {phase !== "welcome" && phase !== "newyear" && (
         <div className="ribbons-container">
           <div className="ribbon ribbon-top">
             <div className="marquee-content marquee-content-left">
